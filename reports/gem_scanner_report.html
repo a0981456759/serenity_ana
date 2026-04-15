@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💎 Gem Scanner — 2026-04-14 23:07</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC',sans-serif;
+     background:#0d1117;color:#e6edf3;line-height:1.6}
+header{background:linear-gradient(135deg,#0d1117,#161b22,#1f2937);
+       padding:28px 40px;border-bottom:1px solid #30363d}
+header h1{font-size:22px;font-weight:800;color:#58a6ff}
+header p{font-size:13px;color:#8b949e;margin-top:4px}
+h2{font-size:14px;font-weight:700;color:#8b949e;text-transform:uppercase;
+   letter-spacing:.06em;padding:20px 40px 10px}
+
+/* ── Sector row ── */
+.sector-row{display:flex;gap:12px;padding:0 40px 24px;flex-wrap:wrap}
+.sector-card{background:#161b22;border:1px solid #21262d;border-radius:10px;
+  padding:16px 20px;min-width:180px;flex:1;max-width:340px}
+.sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sc-etf{font-size:20px;font-weight:800;color:#f0883e}
+.sc-ret{font-size:20px;font-weight:800}
+.sc-ret.pos{color:#3fb950} .sc-ret.neg{color:#f85149}
+.sc-name{font-size:12px;color:#8b949e;margin-bottom:4px}
+.sc-vol{font-size:11px;color:#6e7681;margin-bottom:8px}
+.sc-kws{display:flex;flex-wrap:wrap;gap:4px}
+code{background:#0d1117;color:#79c0ff;padding:1px 6px;border-radius:4px;font-size:10px;
+  font-family:'SFMono-Regular',Consolas,monospace}
+
+/* ── Controls ── */
+.controls{padding:12px 40px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  border-top:1px solid #21262d;border-bottom:1px solid #21262d;background:#161b22}
+.btn{background:#21262d;border:1px solid #30363d;color:#e6edf3;
+  border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+.btn:hover{background:#30363d} .btn.active{background:#1f6feb;border-color:#1f6feb}
+.ctrl-label{font-size:12px;color:#8b949e}
+
+/* ── Grid ── */
+.grid{padding:20px 40px;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+
+/* ── Card ── */
+.card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:16px;
+  transition:border-color .2s,transform .15s}
+.card:hover{border-color:#388bfd;transform:translateY(-2px)}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.csym{font-size:18px;font-weight:800;color:#f0883e;margin-right:6px}
+.cname{font-size:12px;color:#8b949e}
+.cbadges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.vbadge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px}
+.sbadge{font-size:11px;color:#8b949e;background:#0d1117;padding:2px 8px;border-radius:10px}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mt{font-size:11px;color:#8b949e;background:#0d1117;padding:2px 8px;border-radius:10px}
+.badge-warn{font-size:11px;color:#f0883e;background:#2d1800;
+  border:1px solid #9e4f00;padding:2px 8px;border-radius:10px}
+.cthesis{font-size:13px;color:#c9d1d9;line-height:1.5;margin-bottom:4px;
+  padding:8px 12px;background:#0d1117;border-radius:6px;border-left:3px solid #1f6feb}
+.cthesis-en{font-size:12px;color:#6e7681;padding:4px 12px 8px}
+
+/* Mini revenue chart */
+.rev-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rev-chart{display:flex;align-items:flex-end;gap:3px;height:32px;
+  padding:4px 6px;background:#0d1117;border-radius:4px}
+.rb{width:14px;background:#1f6feb;border-radius:2px 2px 0 0;min-height:4px}
+.rev-growth{font-size:12px;font-weight:700}
+.rev-growth.pos{color:#3fb950} .rev-growth.neg{color:#f85149}
+
+.cdetails{display:flex;flex-direction:column;gap:4px}
+.dr{display:flex;gap:8px;font-size:12px}
+.dk{color:#8b949e;min-width:90px;flex-shrink:0}
+.dv{color:#c9d1d9}
+
+/* Summary bar */
+.summary{background:#161b22;border-top:1px solid #21262d;
+  padding:14px 40px;font-size:12px;color:#8b949e}
+.summary b{color:#58a6ff}
+
+.card.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💎 Gem Scanner — Serenity 供應鏈瓶頸選股</h1>
+  <p>掃描日期：2026-04-14 23:07 · 7天資金熱點 × SEC EDGAR × OpenBB 季報 × Claude Haiku 評分</p>
+</header>
+
+<h2>本週資金熱點 Top 3</h2>
+<div class="sector-row">
+<div class="sector-card">
+  <div class="sc-top">
+    <span class="sc-etf">SOXX</span>
+    <span class="sc-ret pos">+15.8%</span>
+  </div>
+  <div class="sc-name">Semiconductors</div>
+  <div class="sc-vol">成交量變化 -39%</div>
+  <div class="sc-kws"><code>compound semiconductor</code> <code>photonic integrated</code> <code>indium phosphide</code></div>
+</div>
+<div class="sector-card">
+  <div class="sc-top">
+    <span class="sc-etf">XLK</span>
+    <span class="sc-ret pos">+7.1%</span>
+  </div>
+  <div class="sc-name">Technology</div>
+  <div class="sc-vol">成交量變化 -38%</div>
+  <div class="sc-kws"><code>photonic integrated circuit</code> <code>compound semiconductor</code> <code>optical interconnect</code></div>
+</div>
+<div class="sector-card">
+  <div class="sc-top">
+    <span class="sc-etf">XLI</span>
+    <span class="sc-ret pos">+5.5%</span>
+  </div>
+  <div class="sc-name">Industrials/Defense</div>
+  <div class="sc-vol">成交量變化 -42%</div>
+  <div class="sc-kws"><code>directed energy</code> <code>solid rocket motor</code> <code>hypersonic</code></div>
+</div></div>
+
+<h2>候選標的 — 5 個</h2>
+<div class="controls">
+  <span class="ctrl-label">篩選：</span>
+  <button class="btn active" onclick="fv(this,'')">全部</button>
+  <button class="btn" onclick="fv(this,'strong_buy')">🔥 Strong Buy</button>
+  <button class="btn" onclick="fv(this,'buy')">✅ Buy</button>
+  <button class="btn" onclick="fv(this,'watch')">👀 Watch</button>
+  <span class="ctrl-label" style="margin-left:12px">排序：</span>
+  <button class="btn" onclick="sort('score')">Score ↓</button>
+  <button class="btn" onclick="sort('mktcap')">市值 ↑</button>
+</div>
+
+<div class="grid" id="grid">
+<div class="card" data-score="12" data-mktcap="29067446" data-verdict="buy">
+  <div class="ch">
+    <div>
+      <span class="csym">$CVV</span>
+      <span class="cname">CVD Equipment Corporation</span>
+    </div>
+    <div class="cbadges">
+      <span class="vbadge" style="color:#3fb950;background:#0d2619;border:1px solid #238636">✅ Buy</span>
+      <span class="sbadge">Score 12/15</span>
+    </div>
+  </div>
+  <div class="cmeta">
+    <span class="mt">$29M</span>
+    <span class="mt">Specialty Industrial Machinery</span>
+    <span class="mt">🔥 Semiconductors</span>
+    <span class="mt">🔑 compound semiconductor</span>
+    
+  </div>
+  <div class="cthesis">CVD設備是化合半導體製造的關鍵上游設備供應商，具有較強的替代壁壘。29M小市值提供顯著重估空間，尤其在半導體景氣向上週期。</div>
+  <div class="cthesis-en">CVD Equipment supplies critical upstream deposition equipment for compound semiconductors with high switching costs. $29M market cap offers significant re-rating potential amid semiconductor sector momentum.</div>
+  <div class="rev-row"><div class="rev-chart"><div class="rb" style="height:100%" title="$8.3M"></div><div class="rb" style="height:61%" title="$5.1M"></div><div class="rb" style="height:89%" title="$7.4M"></div><div class="rb" style="height:60%" title="$5.0M"></div></div><span class="rev-growth neg">-40%</span></div>
+  <div class="cdetails">
+    <div class="dr"><span class="dk">Supply Chain</span><span class="dv">upstream · Bottleneck: high</span></div>
+    <div class="dr"><span class="dk">Watch For</span><span class="dv">Watch for sequential revenue acceleration in next quarter and design-win announcements from major semiconductor manufacturers.</span></div>
+    <div class="dr"><span class="dk">Key Risk</span><span class="dv">Revenue volatility (-40% trend) indicates cyclical exposure and execution risk in converting sector tailwinds to growth.</span></div>
+  </div>
+</div>
+<div class="card" data-score="11" data-mktcap="1776174080" data-verdict="buy">
+  <div class="ch">
+    <div>
+      <span class="csym">$VOYG</span>
+      <span class="cname">Voyager Technologies, Inc.</span>
+    </div>
+    <div class="cbadges">
+      <span class="vbadge" style="color:#3fb950;background:#0d2619;border:1px solid #238636">✅ Buy</span>
+      <span class="sbadge">Score 11/15</span>
+    </div>
+  </div>
+  <div class="cmeta">
+    <span class="mt">$1.8B</span>
+    <span class="mt">Aerospace &amp; Defense</span>
+    <span class="mt">🔥 Industrials/Defense</span>
+    <span class="mt">🔑 solid rocket motor</span>
+    
+  </div>
+  <div class="cthesis">航天科技提供固體火箭馬達等上游關鍵推進系統，供應受限具壟斷特性。$46.7M營收+35%成長展現堅實動能。</div>
+  <div class="cthesis-en">Voyager Technologies supplies upstream solid rocket motors with high substitution barriers and Defense Industrial Base moat. Strong +35% revenue growth with $46.7M base demonstrates solid commercial traction.</div>
+  <div class="rev-row"><div class="rev-chart"><div class="rb" style="height:74%" title="$34.5M"></div><div class="rb" style="height:98%" title="$45.7M"></div><div class="rb" style="height:85%" title="$39.6M"></div><div class="rb" style="height:100%" title="$46.7M"></div></div><span class="rev-growth pos">+35%</span></div>
+  <div class="cdetails">
+    <div class="dr"><span class="dk">Supply Chain</span><span class="dv">upstream · Bottleneck: high</span></div>
+    <div class="dr"><span class="dk">Watch For</span><span class="dv">Monitor defense budget allocations and new contract awards from military-aerospace customers.</span></div>
+    <div class="dr"><span class="dk">Key Risk</span><span class="dv">$1.8B market cap and established revenue scale limit re-rating potential compared to smaller peers.</span></div>
+  </div>
+</div>
+<div class="card" data-score="8" data-mktcap="1632393088" data-verdict="watch">
+  <div class="ch">
+    <div>
+      <span class="csym">$QUBT</span>
+      <span class="cname">Quantum Computing Inc.</span>
+    </div>
+    <div class="cbadges">
+      <span class="vbadge" style="color:#e3b341;background:#2d2400;border:1px solid #9e6a03">👀 Watch</span>
+      <span class="sbadge">Score 8/15</span>
+    </div>
+  </div>
+  <div class="cmeta">
+    <span class="mt">$1.6B</span>
+    <span class="mt">Computer Hardware</span>
+    <span class="mt">🔥 Semiconductors</span>
+    <span class="mt">🔑 photonic integrated</span>
+    
+  </div>
+  <div class="cthesis">量子計算的光子集成電路是新興上游關鍵技術，具有高專有性。+408%驚人增長顯示市場接受度提升。</div>
+  <div class="cthesis-en">Photonic integrated circuits for quantum computing represent emerging upstream technology with high proprietary barriers. Exceptional +408% revenue growth demonstrates strong market traction.</div>
+  <div class="rev-row"><div class="rev-chart"><div class="rb" style="height:10%" title="$0.0M"></div><div class="rb" style="height:16%" title="$0.1M"></div><div class="rb" style="height:100%" title="$0.4M"></div><div class="rb" style="height:52%" title="$0.2M"></div></div><span class="rev-growth pos">+408%</span></div>
+  <div class="cdetails">
+    <div class="dr"><span class="dk">Supply Chain</span><span class="dv">upstream · Bottleneck: medium</span></div>
+    <div class="dr"><span class="dk">Watch For</span><span class="dv">Track quantum computing adoption milestones and major customer announcements to validate growth sustainability.</span></div>
+    <div class="dr"><span class="dk">Key Risk</span><span class="dv">Large $1.6B market cap limits re-rating room; absolute revenue base ($0.2M) remains pre-commercial scale.</span></div>
+  </div>
+</div>
+<div class="card" data-score="7" data-mktcap="1715456000" data-verdict="watch">
+  <div class="ch">
+    <div>
+      <span class="csym">$LWLG</span>
+      <span class="cname">Lightwave Logic, Inc.</span>
+    </div>
+    <div class="cbadges">
+      <span class="vbadge" style="color:#e3b341;background:#2d2400;border:1px solid #9e6a03">👀 Watch</span>
+      <span class="sbadge">Score 7/15</span>
+    </div>
+  </div>
+  <div class="cmeta">
+    <span class="mt">$1.7B</span>
+    <span class="mt">Specialty Chemicals</span>
+    <span class="mt">🔥 Semiconductors</span>
+    <span class="mt">🔑 compound semiconductor</span>
+    
+  </div>
+  <div class="cthesis">光波邏輯提供化合半導體的上游材料與工藝，具專利保護。+595%增長率雖高但基數極低。</div>
+  <div class="cthesis-en">Lightwave Logic supplies upstream compound semiconductor materials with patent protection and exceptional +595% growth. However, $1.7B valuation and near-zero revenue base create valuation risk.</div>
+  <div class="rev-row"><div class="rev-chart"><div class="rb" style="height:14%" title="$0.0M"></div><div class="rb" style="height:16%" title="$0.0M"></div><div class="rb" style="height:18%" title="$0.0M"></div><div class="rb" style="height:100%" title="$0.2M"></div></div><span class="rev-growth pos">+595%</span></div>
+  <div class="cdetails">
+    <div class="dr"><span class="dk">Supply Chain</span><span class="dv">upstream · Bottleneck: medium</span></div>
+    <div class="dr"><span class="dk">Watch For</span><span class="dv">Monitor quarterly revenue run-rate sustainability and customer concentration to assess growth quality.</span></div>
+    <div class="dr"><span class="dk">Key Risk</span><span class="dv">Revenue base of only $0.2M with history of $0M sales indicates pre-commercialization stage with execution risk.</span></div>
+  </div>
+</div>
+<div class="card" data-score="5" data-mktcap="243412048" data-verdict="skip">
+  <div class="ch">
+    <div>
+      <span class="csym">$SPCE</span>
+      <span class="cname">Virgin Galactic Holdings, Inc.</span>
+    </div>
+    <div class="cbadges">
+      <span class="vbadge" style="color:#f85149;background:#2d0c0c;border:1px solid #da3633">❌ Skip</span>
+      <span class="sbadge">Score 5/15</span>
+    </div>
+  </div>
+  <div class="cmeta">
+    <span class="mt">$243M</span>
+    <span class="mt">Aerospace &amp; Defense</span>
+    <span class="mt">🔥 Industrials/Defense</span>
+    <span class="mt">🔑 solid rocket motor</span>
+    
+  </div>
+  <div class="cthesis">維珍銀河處於太空旅遊產業下游，缺乏供應鏈瓶頸優勢。微薄營收與負增長表明商業化困難。</div>
+  <div class="cthesis-en">Virgin Galactic operates downstream in aerospace without supply chain bottleneck characteristics. Minimal revenue and declining growth trajectory suggest commercialization challenges.</div>
+  <div class="rev-row"><div class="rev-chart"><div class="rb" style="height:100%" title="$0.5M"></div><div class="rb" style="height:88%" title="$0.4M"></div><div class="rb" style="height:79%" title="$0.4M"></div><div class="rb" style="height:68%" title="$0.3M"></div></div><span class="rev-growth neg">-32%</span></div>
+  <div class="cdetails">
+    <div class="dr"><span class="dk">Supply Chain</span><span class="dv">downstream · Bottleneck: low</span></div>
+    <div class="dr"><span class="dk">Watch For</span><span class="dv">Monitor commercial flight cadence and customer deposits as indicators of demand materialization.</span></div>
+    <div class="dr"><span class="dk">Key Risk</span><span class="dv">Revenue trend declining 32% with minimal absolute sales ($0.3M) raises doubts about near-term business viability.</span></div>
+  </div>
+</div></div>
+
+<div class="summary">
+  掃描結果：<b>5</b> 個候選 · <b>2</b> 個 Buy/Strong Buy ·
+  資料來源：SEC EDGAR + OpenBB + yfinance · Claude Haiku 4.5 評分 · 僅供研究參考，非投資建議
+</div>
+
+<script>
+const grid = document.getElementById('grid');
+function fv(btn, v) {
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  grid.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('hidden', v && c.dataset.verdict !== v);
+  });
+}
+function sort(by) {
+  const cards = [...grid.querySelectorAll('.card')];
+  cards.sort((a,b) => by === 'score'
+    ? +b.dataset.score - +a.dataset.score
+    : +a.dataset.mktcap - +b.dataset.mktcap);
+  cards.forEach(c => grid.appendChild(c));
+}
+</script>
+</body>
+</html>

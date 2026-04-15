@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serenity Dashboard (EN)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC',sans-serif;
+     background:#0d1117;color:#e6edf3;line-height:1.6;min-height:100vh}
+header{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1f2937 100%);
+       padding:32px 40px;border-bottom:1px solid #30363d}
+header h1{font-size:26px;font-weight:800;color:#58a6ff;letter-spacing:-.5px}
+header p{color:#8b949e;font-size:13px;margin-top:4px}
+.lang-switch{display:inline-block;margin-top:10px;font-size:12px;color:#58a6ff;
+  text-decoration:none;border:1px solid #1f6feb;border-radius:6px;padding:3px 10px}
+.lang-switch:hover{background:#1f6feb;color:#fff}
+.stats{display:flex;gap:16px;padding:20px 40px;flex-wrap:wrap;border-bottom:1px solid #21262d}
+.stat{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:14px 20px;min-width:140px}
+.stat .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b949e}
+.stat .val{font-size:24px;font-weight:800;margin-top:2px}
+.stat .val.pos{color:#3fb950} .stat .val.neg{color:#f85149} .stat .val.blue{color:#58a6ff}
+.controls{padding:16px 40px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #21262d}
+.controls label{font-size:13px;color:#8b949e}
+select,input[type=text]{background:#161b22;border:1px solid #30363d;color:#e6edf3;
+  border-radius:6px;padding:6px 10px;font-size:13px}
+.btn-sort{background:#21262d;border:1px solid #30363d;color:#e6edf3;
+  border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn-sort:hover{background:#30363d}
+.btn-sort.active{background:#1f6feb;border-color:#1f6feb}
+.grid{padding:24px 40px;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+.card{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:18px;
+  transition:border-color .2s,transform .15s}
+.card:hover{border-color:#388bfd;transform:translateY(-2px)}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.card-sym{font-size:20px;font-weight:800;color:#f0883e;margin-right:8px}
+.card-company{font-size:13px;color:#8b949e}
+.card-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chg-badge{font-size:16px;font-weight:800;padding:3px 10px;border-radius:20px}
+.chg-badge.pos{background:#0d2619;color:#3fb950;border:1px solid #238636}
+.chg-badge.neg{background:#2d0c0c;color:#f85149;border:1px solid #da3633}
+.chg-badge.neutral{background:#161b22;color:#8b949e;border:1px solid #30363d}
+.target-badge{font-size:11px;background:#1f2937;color:#58a6ff;
+  border:1px solid #1f6feb;border-radius:10px;padding:2px 8px}
+.card-prices{font-size:12px;color:#6e7681;margin-bottom:8px}
+.card-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.meta-item{font-size:11px;color:#8b949e;background:#0d1117;padding:2px 8px;border-radius:10px}
+.sent-bull{color:#3fb950!important;background:#0d2619!important}
+.sent-bear{color:#f85149!important;background:#2d0c0c!important}
+.sent-neutral{color:#8b949e!important}
+.card-thesis{font-size:13px;color:#c9d1d9;line-height:1.6;margin-bottom:10px;
+  padding:10px 12px;background:#0d1117;border-radius:8px;border-left:3px solid #1f6feb}
+.reasons{margin:8px 0 10px 16px;font-size:12px;color:#8b949e}
+.reasons li{margin:3px 0}
+details.tweets-detail{margin-top:8px}
+summary{font-size:12px;color:#58a6ff;cursor:pointer;padding:4px 0}
+summary:hover{color:#79c0ff}
+.tweets-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tw-item{background:#0d1117;border-radius:6px;padding:8px 10px;font-size:12px}
+.tw-date{color:#8b949e;margin-right:8px;flex-shrink:0}
+.tw-text{color:#c9d1d9;line-height:1.5;word-break:break-word}
+.tw-ticker{color:#79c0ff;font-weight:600}
+.tw-eng{color:#6e7681;font-size:11px;margin-left:6px}
+footer{text-align:center;padding:24px;font-size:12px;color:#6e7681;
+  border-top:1px solid #21262d;margin-top:24px}
+.card.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Serenity (@aleabitoreddit) — Investment Portfolio Dashboard</h1>
+  <p>Buy theses extracted from tweets × Actual performance · Generated 2026-04-14 22:36</p>
+  <a class="lang-switch" href="serenity_dashboard_zh.html">← 繁體中文版</a>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="label">Tickers</div><div class="val blue">57</div></div>
+  <div class="stat"><div class="label">Winners</div><div class="val pos">34</div></div>
+  <div class="stat"><div class="label">Losers</div><div class="val neg">14</div></div>
+  <div class="stat"><div class="label">Avg Return</div><div class="val pos">+11.9%</div></div>
+  <div class="stat"><div class="label">Best</div><div class="val pos">$IQE +115.6%</div></div>
+  <div class="stat"><div class="label">Worst</div><div class="val neg">$HIMS -60.8%</div></div>
+</div>
+
+<div class="controls">
+  <label>Sort:</label>
+  <button class="btn-sort active" onclick="sortCards('chg')">Return ↓</button>
+  <button class="btn-sort" onclick="sortCards('tweets')">Tweets ↓</button>
+  <button class="btn-sort" onclick="sortCards('az')">A→Z</button>
+  <label style="margin-left:16px">Filter:</label>
+  <select onchange="filterSentiment(this.value)">
+    <option value="">All sentiment</option>
+    <option value="bullish">Bullish</option>
+    <option value="bearish">Bearish</option>
+    <option value="neutral">Neutral</option>
+  </select>
+  <input type="text" placeholder="Search ticker..." oninput="filterSearch(this.value)" style="width:160px">
+</div>
+
+<div class="grid" id="grid">
+
+<div class="card" data-chg="115.6" data-sym="IQE" data-tweets="19">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$IQE</span>
+      <span class="card-company">IQE plc</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+115.6%</span>
+      <span class="target-badge">Target $1B+ market cap potential</span>
+    </div>
+  </div>
+  <div class="card-prices">$22.70 → $48.95 · High $49.10 · Mkt Cap $479M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 19 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">IQE is one of the world's largest InP epifab producers with 100+ reactor capacity but trades at depressed valuations due to legacy drag. The company needs to restructure away from legacy businesses, clear debt through Taiwan asset sales, and refactor reactors to InP epiwafer production to unlock 10x upside similar to Landmark's $4.2B valuation benchmark.</div>
+  <ul class="reasons"><li>100+ InP reactor capacity, one of world's largest epifabs</li><li>Trades at depressed valuation vs pure-play peers like Landmark at $4.2B MC</li><li>Reactor refactoring to InP production and debt restructuring can unlock 10x+ upside</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (19)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">Didn’t I tell you all it’s possible retail can frontrun institutions anon??
+
+-&amp;gt; Point72 is aggressively buying up <span class="tw-ticker">$IQE</span> 2 months later at ATHs... 
+
+After my latent InP reactor capacity + <span class="tw-ticker">$LITE</span> supplier thesis post.
+
+-&amp;gt; Apollo literally bought out NSG, the <span class="tw-ticker">$TSM</span> COUPE glass provider https://t.co/K0ThbeDnQ5</span><span class="tw-eng">❤️916</span></div><div class="tw-item"><span class="tw-date">2026-03-18</span><span class="tw-text">Well that was a fast 100%+ return with <span class="tw-ticker">$IQE</span> in 1 month.
+
+Turns out when you map it to <span class="tw-ticker">$LITE</span> and the hyperscaler supply chain at the epiwafer level… 
+
+Markets start pricing it in with the new <span class="tw-ticker">$LITE</span> projections… https://t.co/TA3xbSGfbX</span><span class="tw-eng">❤️433</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="91.2" data-sym="AEHR" data-tweets="15">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AEHR</span>
+      <span class="card-company">Advanced Energy Industries</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+91.2%</span>
+      <span class="target-badge">Target $420 possible in 2 years; 10x in 3 years</span>
+    </div>
+  </div>
+  <div class="card-prices">$37.48 → $71.66 · High $71.66 · Mkt Cap $2.3B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-14</span>
+    <span class="meta-item">📝 15 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">AEHR is in the early qualification stage (like AAOI was at $25) with multiple hyperscalers and AI companies testing its equipment for optical transceivers and silicon photonics. At $1.1B market cap, this represents a rare small-cap company with massive hyperscaler volume potential ahead of the mass volume inflection point. The company is 10x undervalued relative to its qualification cycle progress.</div>
+  <ul class="reasons"><li>Qualification orders from leading optical transceiver companies (massive hyperscaler testing)</li><li>Early stage before mass volume inflection point (can happen 'at any time')</li><li>Rare $1.1B company with so many hyperscalers/AI companies qualifying it simultaneously</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (15)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">$420 looks inevitable on <span class="tw-ticker">$AEHR</span>. 
+
+Maybe 2 years?
+
+Don’t think I’ve seen so many hyperscalers or AI companies qualifying a small $1.1B company before?
+
+Last time was <span class="tw-ticker">$AAOI</span> back at $25 and now it’s $104 a few months later. https://t.co/PaYZoCmMNl</span><span class="tw-eng">❤️1512</span></div><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">I realized by the amount of bookmarks.
+
+I lowkey dropped a banger ETF?
+
+AI Displacement Equal Weighted YTD:
+
+<span class="tw-ticker">$AXTI</span>: +191.53%
+<span class="tw-ticker">$AAOI</span>: +144.47%
+<span class="tw-ticker">$SNDK</span>: +140.38%
+<span class="tw-ticker">$SOI</span>: +114.3%
+<span class="tw-ticker">$LITE</span>: +61.22%
+<span class="tw-ticker">$AEHR</span>: +60.97%
+<span class="tw-ticker">$BE</span>: +56.56%
+<span class="tw-ticker">$VRT</span>: +47.42%
+Samsung: +42.8%
+<span class="tw-ticker">$TER</span>: +37.99%
+<span class="tw-ticker">$MU</span>: +35.1%
+Sk Hynix: https://t.co/rH1q7xtArJ</span><span class="tw-eng">❤️1263</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="51.3" data-sym="TSEM" data-tweets="13">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$TSEM</span>
+      <span class="card-company">Taiwan Semiconductor Manufacturing (Tower Semiconductor parent/foundry play)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+51.3%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$138.47 → $209.47 · High $209.47 · Mkt Cap $24.9B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-16</span>
+    <span class="meta-item">📝 13 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Foundry</span>
+  </div>
+  <div class="card-thesis">Strong bullish conviction on Tsem as 'the TSM for photonics' - a $15B+ foundry enabling the optical interconnect supercycle. With 70% capacity booked through 2028 and low forward P/E ~20x, positioned as a compounder in the $100B+ optical interconnect market reaching from $19B (2025).</div>
+  <ul class="reasons"><li>Positioned as 'TSM for photonics' - core foundry for optical interconnect boom</li><li>70% capacity booked through 2028 - supply constrained upside</li><li>Low forward P/E ~20x for 2028 with high-growth optical orders</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (13)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">Lightcounting: &quot;This is not a typo&quot;
+
+Optical interconnects has a reasonable chance to reach $100B+ by 2030 from ~$19B (2025).
+
+If you're looking for my favorite names:
+
+Compounders:  <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$SMTC</span>
+CW Lasers: <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$MTSI</span>, <span class="tw-ticker">$AAOI</span>
+Foundries <span class="tw-ticker">$TSEM</span>, Win Semi
+Substrates/Epitaxy: <span class="tw-ticker">$AXTI</span>, https://t.co/fnTL2CMYoX</span><span class="tw-eng">❤️799</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">I'm telling you guys... Even if I buy small cap $170 Billion dollar companies like <span class="tw-ticker">$ARM</span>.
+
+They just go up 20% like <span class="tw-ticker">$TSEM</span> or <span class="tw-ticker">$SIVE</span> the next day as well? https://t.co/ULZkv65d27</span><span class="tw-eng">❤️741</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="44.3" data-sym="AAOI" data-tweets="36">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AAOI</span>
+      <span class="card-company">Applied Optoelectronics</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+44.3%</span>
+      <span class="target-badge">Target $130+ near-term (past $100 ATM level), infinity long-term with 10x capacity revenue potential</span>
+    </div>
+  </div>
+  <div class="card-prices">$106.19 → $153.19 · High $153.19 · Mkt Cap $11.9B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 36 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">AAOI is undervalued at sub-$8B market cap relative to its $4B 2027 revenue potential and position in major hyperscaler (AMZN, MSFT, ORCL, META) roadmaps. The company controls the entire supply chain from laser to design to assembly, and hyperscalers are buying everything they can build with $53M+ orders emerging regularly. Once the $250M ATM dilution is absorbed, the stock should re-rate significantly higher as capacity translates to revenue.</div>
+  <ul class="reasons"><li>Sub-$8B market cap vs. $4B 2027 revenue potential (Rosenblatt analyst view)</li><li>Integrated supply chain control: laser → design → assembly → transceiver sales</li><li>Hyperscaler demand pulling everything they can manufacture ($53M order noted 3/23)</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (36)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">Honestly... I don't even know at this point?
+
+0 to 155,000+ followers, 10,000 subscribers... in under a year. 
+
+900%+ year to date... 
+
+Off 13+ individual stocks from <span class="tw-ticker">$AAOI</span> to <span class="tw-ticker">$LITE</span> hitting triple digits returns in 4 months. 
+
+Call me aura farming Serenity Jin-woo (last post https://t.co/AkoBn88QNC</span><span class="tw-eng">❤️1611</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">$420 looks inevitable on <span class="tw-ticker">$AEHR</span>. 
+
+Maybe 2 years?
+
+Don’t think I’ve seen so many hyperscalers or AI companies qualifying a small $1.1B company before?
+
+Last time was <span class="tw-ticker">$AAOI</span> back at $25 and now it’s $104 a few months later. https://t.co/PaYZoCmMNl</span><span class="tw-eng">❤️1512</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="42.2" data-sym="AXTI" data-tweets="30">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AXTI</span>
+      <span class="card-company">Axcelis Technologies</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+42.2%</span>
+      <span class="target-badge">Target $140 (base case feeling from $12 entry)</span>
+    </div>
+  </div>
+  <div class="card-prices">$46.73 → $66.45 · High $68.44 · Mkt Cap $3.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 30 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductor Equipment / Photonics</span>
+  </div>
+  <div class="card-thesis">InP substrates represent a massive bottleneck for the photonics buildout in AI infrastructure. 7N Indium (non-standard high purity) has reached all-time highs on SMM markets, with AXTI highly correlated to these derivative price movements. The company has a stranglehold over the entire photonics supply chain and could see exponential upside as photonics becomes the new architectural paradigm for AI.</div>
+  <ul class="reasons"><li>InP substrate bottleneck for photonics-based AI architecture</li><li>7N Indium derivative prices at all-time highs with direct correlation to AXTI</li><li>Company has stranglehold over entire photonics industry supply chain</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (30)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">I realized by the amount of bookmarks.
+
+I lowkey dropped a banger ETF?
+
+AI Displacement Equal Weighted YTD:
+
+<span class="tw-ticker">$AXTI</span>: +191.53%
+<span class="tw-ticker">$AAOI</span>: +144.47%
+<span class="tw-ticker">$SNDK</span>: +140.38%
+<span class="tw-ticker">$SOI</span>: +114.3%
+<span class="tw-ticker">$LITE</span>: +61.22%
+<span class="tw-ticker">$AEHR</span>: +60.97%
+<span class="tw-ticker">$BE</span>: +56.56%
+<span class="tw-ticker">$VRT</span>: +47.42%
+Samsung: +42.8%
+<span class="tw-ticker">$TER</span>: +37.99%
+<span class="tw-ticker">$MU</span>: +35.1%
+Sk Hynix: https://t.co/rH1q7xtArJ</span><span class="tw-eng">❤️1263</span></div><div class="tw-item"><span class="tw-date">2026-04-06</span><span class="tw-text">If you’re curious about <span class="tw-ticker">$AXTI</span>:
+
+It’s down 21% on the new potential dilution news.
+
+Board wanted to add 50M more shares (up to $2B worth to dilute) for shareholders vote in the 14th.
+
+70m -&amp;gt; 120m shares.
+
+I say this about <span class="tw-ticker">$IREN</span> excessive $6B dilution and it’s the same with AXT https://t.co/RPWFlneh3B</span><span class="tw-eng">❤️964</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="41.4" data-sym="LITE" data-tweets="34">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$LITE</span>
+      <span class="card-company">Lumentum Holdings</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+41.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$616.09 → $871.18 · High $897.30 · Mkt Cap $62.2B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 34 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Optical Components / Photonics</span>
+  </div>
+  <div class="card-thesis">Critical chokepoint supplier of optical components and EML lasers for hyperscaler CPO (Coherent Pluggable Optics) buildout. Sold out into 2029 with $NVDA confirming massive demand via $2B investment. Core play on $100B+ optical interconnects market expected by 2030.</div>
+  <ul class="reasons"><li>Completely sold out into 2029 with confirmed $NVDA $2B investment validating demand</li><li>Supply chain chokepoint for EML lasers in CPO architecture - no substitute</li><li>$100B+ optical interconnects TAM by 2030 with CPO as primary driver, early mover advantage</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (34)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">Honestly... I don't even know at this point?
+
+0 to 155,000+ followers, 10,000 subscribers... in under a year. 
+
+900%+ year to date... 
+
+Off 13+ individual stocks from <span class="tw-ticker">$AAOI</span> to <span class="tw-ticker">$LITE</span> hitting triple digits returns in 4 months. 
+
+Call me aura farming Serenity Jin-woo (last post https://t.co/AkoBn88QNC</span><span class="tw-eng">❤️1611</span></div><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">I realized by the amount of bookmarks.
+
+I lowkey dropped a banger ETF?
+
+AI Displacement Equal Weighted YTD:
+
+<span class="tw-ticker">$AXTI</span>: +191.53%
+<span class="tw-ticker">$AAOI</span>: +144.47%
+<span class="tw-ticker">$SNDK</span>: +140.38%
+<span class="tw-ticker">$SOI</span>: +114.3%
+<span class="tw-ticker">$LITE</span>: +61.22%
+<span class="tw-ticker">$AEHR</span>: +60.97%
+<span class="tw-ticker">$BE</span>: +56.56%
+<span class="tw-ticker">$VRT</span>: +47.42%
+Samsung: +42.8%
+<span class="tw-ticker">$TER</span>: +37.99%
+<span class="tw-ticker">$MU</span>: +35.1%
+Sk Hynix: https://t.co/rH1q7xtArJ</span><span class="tw-eng">❤️1263</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="38.5" data-sym="MRVL" data-tweets="22">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$MRVL</span>
+      <span class="card-company">Marvell Technology</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+38.5%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$94.83 → $131.30 · High $131.30 · Mkt Cap $114.8B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-27</span>
+    <span class="meta-item">📝 22 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors / Photonics</span>
+  </div>
+  <div class="card-thesis">$NVDA's $2B investment confirms Marvell's critical role in CPO/optical infrastructure. Marvell's Celestial platform benefits from $SIVE's CW laser supply and is positioned as the &quot;do everything&quot; semiconductor play in the photonics supercycle.</div>
+  <ul class="reasons"><li>$NVDA invested $2B into $MRVL for optical/CPO development, validating strategy</li><li>Celestial platform uses $SIVE CW lasers as upstream supply - chokepoint control</li><li>Scales revenue from future Maia ASICs and add-ons like CPO in $100B+ market by 2030</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (22)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Here's a bunch of random 30 US-available random stocks I like today and why:  
+
+1. <span class="tw-ticker">$INTC</span> - America's hope for foundry, national security
+2. <span class="tw-ticker">$MRVL</span> - scales rev from future maia asics and add ons like cpo, they do everything lost count
+3. <span class="tw-ticker">$TSM</span> - backbone of semis/ai
+4. <span class="tw-ticker">$COHR</span> - They</span><span class="tw-eng">❤️2870</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Just in case you’re wondering why <span class="tw-ticker">$AMZN</span> rallied today:
+
+New news that Anthropic Mythos and their latest models were likely trained on Amazon Trainium.
+
+This is big for Amazon’s ecosystem from <span class="tw-ticker">$MRVL</span> to <span class="tw-ticker">$AAOI</span> due to Anthropic.
+
+Just like how Google’s TPU ecosystem rallied earlier https://t.co/unzSrs4J4f</span><span class="tw-eng">❤️987</span></div><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">I just bought ~.5%-1% of <span class="tw-ticker">$SIVE</span> as a company. 
+
+I said their future CW laser chokepoint is grossly mispriced.
+
+And I put my money where my mouth is. 
+
+Especially when they're the confirmed light source for Jabil, <span class="tw-ticker">$MRVL</span> Celestial, O-Net, and other hyperscalers. https://t.co/9xUu4OTbJt</span><span class="tw-eng">❤️973</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="35.4" data-sym="SNDK" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SNDK</span>
+      <span class="card-company">SanDisk (now Western Digital subsidiary)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+35.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$703.63 → $952.50 · High $952.50 · Mkt Cap $140.6B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-14</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Memory</span>
+  </div>
+  <div class="card-thesis">Bullish on Sndk as a major beneficiary of the memory supercycle and photonics/optical interconnect boom, with strong execution and capacity bookings. Company projects to have largest 1.6T capacity in the US, positioning it as a compounder in the growing optical interconnect market expected to reach $100B+ by 2030.</div>
+  <ul class="reasons"><li>Major photonics and memory supercycle beneficiary</li><li>Largest projected 1.6T US capacity gives competitive moat</li><li>Optical interconnect market projected to grow from $19B (2025) to $100B+ by 2030</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">I realized by the amount of bookmarks.
+
+I lowkey dropped a banger ETF?
+
+AI Displacement Equal Weighted YTD:
+
+<span class="tw-ticker">$AXTI</span>: +191.53%
+<span class="tw-ticker">$AAOI</span>: +144.47%
+<span class="tw-ticker">$SNDK</span>: +140.38%
+<span class="tw-ticker">$SOI</span>: +114.3%
+<span class="tw-ticker">$LITE</span>: +61.22%
+<span class="tw-ticker">$AEHR</span>: +60.97%
+<span class="tw-ticker">$BE</span>: +56.56%
+<span class="tw-ticker">$VRT</span>: +47.42%
+Samsung: +42.8%
+<span class="tw-ticker">$TER</span>: +37.99%
+<span class="tw-ticker">$MU</span>: +35.1%
+Sk Hynix: https://t.co/rH1q7xtArJ</span><span class="tw-eng">❤️1263</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text"><span class="tw-ticker">$AAOI</span> and <span class="tw-ticker">$SNDK</span>:
+
+Are the perfect examples why you don’t follow hedge funds named after Tangerine peels…
+
+Like if you’re going short, do it with companies with terrible fundamentals.
+
+Not two of the largest beneficiaries of the photonics and memory supercycles?
+
+I struggle to https://t.co/8fYEirHshk</span><span class="tw-eng">❤️755</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">Google's TurboQuant...
+
+And it's effect on <span class="tw-ticker">$SNDK</span>, <span class="tw-ticker">$MU</span>, SK Hynix, and others:
+
+What it does:
+-&amp;gt; 6x reduction in KV cache memory footprint
+-&amp;gt; 8x Speedup on H100 GPUs
+
+It's a compression algorithm.
+
+Now... Will it beat down memory?
+
+-&amp;gt; Prob not.
+
+Implications might be bullish for https://t.co/NETLABZOCZ</span><span class="tw-eng">❤️690</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="29.4" data-sym="AVGO" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AVGO</span>
+      <span class="card-company">Broadcom</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+29.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$293.41 → $379.75 · High $411.32 · Mkt Cap $1.8T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-29</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Semiconductors</span>
+  </div>
+  <div class="card-thesis">AVGO should strategically acquire or partner with SIVE to control the upstream light source and mid-term photonics roadmap for competitors like NVIDIA and MARVELL. This would be similar to QUALCOMM's Alphawave/OpenLight ecosystem strategy, giving AVGO significant leverage over competitor CPO development.</div>
+  <ul class="reasons"><li>AVGO could acquire SIVE for ~$280-300M to control upstream light source</li><li>Would give AVGO control of NVIDIA/MARVELL photonics roadmap</li><li>Precedent: QUALCOMM's Alphawave and OpenLight ecosystem strategy</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-29</span><span class="tw-text">Just a shower thought: 
+
+Would be smart for a competitor like <span class="tw-ticker">$AVGO</span> to buy <span class="tw-ticker">$MRVL</span> upstream light source for $280M with <span class="tw-ticker">$SIVE</span>. 
+
+Then you control their short-mid term photonics roadmap with Celestial.
+
+Kind of like <span class="tw-ticker">$QLCM</span> did with Alphawave and OpenLight ecosystem.
+
+Quite a few https://t.co/74R8ztdwGN</span><span class="tw-eng">❤️263</span></div><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text">It would be a shame if <span class="tw-ticker">$AVGO</span> bought <span class="tw-ticker">$SIVE</span> for $300m…
+
+Then controlled the near term roadmap for <span class="tw-ticker">$NVDA</span> and <span class="tw-ticker">$MRVL</span> from the upstream light source level.
+
+I’m sure Broadcom isn’t thinking about this… right? https://t.co/wrS431DG8n</span><span class="tw-eng">❤️246</span></div><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text">@yuntungshieh I think Nvidia would rather have <span class="tw-ticker">$SIVE</span> stay independent.
+
+So we might see some share acquisition from <span class="tw-ticker">$MRVL</span>, AlChip… or maybe an acquisition by <span class="tw-ticker">$AVGO</span> to chokepoint their competitors CPO roadmap. Not sure how this plays out.</span><span class="tw-eng">❤️27</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="27.6" data-sym="COHR" data-tweets="10">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$COHR</span>
+      <span class="card-company">Coherent Corp</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+27.6%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$241.27 → $307.93 · High $307.93 · Mkt Cap $57.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 10 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Optical / Photonics / Semiconductors</span>
+  </div>
+  <div class="card-thesis">Coherent is a foundational play on the $100B+ optical interconnects market (growing from $19B in 2025 to $100B+ by 2030) as a supplier of critical infrastructure for CPO (Coherent Pluggable Optics) and optical transceivers. NVIDIA's $2B investment validates the thesis, and the company's orders are booked through 2028 with only ~20x forward P/E.</div>
+  <ul class="reasons"><li>Core supplier for CPO and optical transceivers in $100B+ optical interconnects market</li><li>Orders booked through 2028 with only ~20x forward P/E multiple</li><li>NVIDIA's $2B investment validates critical role in optical infrastructure</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (10)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Here's a bunch of random 30 US-available random stocks I like today and why:  
+
+1. <span class="tw-ticker">$INTC</span> - America's hope for foundry, national security
+2. <span class="tw-ticker">$MRVL</span> - scales rev from future maia asics and add ons like cpo, they do everything lost count
+3. <span class="tw-ticker">$TSM</span> - backbone of semis/ai
+4. <span class="tw-ticker">$COHR</span> - They</span><span class="tw-eng">❤️2870</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text"><span class="tw-ticker">$NVDA</span> is driving CPO, extremely, extremely hard.
+
+As seen with investments in <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$LITE</span>, and <span class="tw-ticker">$COHR</span>. 
+
+But, what's interesting is: CPO timelines are also happening way earlier than expected. 
+
+New report: 
+
+&quot; <span class="tw-ticker">$ASE</span> Reportedly to Break Ground on Six New Plants in 2026, CPO Mass https://t.co/m1qF8o4gKI</span><span class="tw-eng">❤️736</span></div><div class="tw-item"><span class="tw-date">2026-04-08</span><span class="tw-text">I feel like <span class="tw-ticker">$COHR</span> and <span class="tw-ticker">$MRVL</span> are the two &quot;They Do Everything&quot; longs.
+
+That nobody actually knows what they do if you ask them in public.
+
+<span class="tw-ticker">$NVDA</span>? GPUs.
+<span class="tw-ticker">$INTC</span>? Foundry. 
+
+Marvell? No clue.
+Coherent? No clue. 
+
+They're the Deloitte of Semis. 
+
+Both are really solid profitable longs https://t.co/2outElCJK3</span><span class="tw-eng">❤️717</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="27.4" data-sym="SIVEF" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SIVEF</span>
+      <span class="card-company">Sivers Semiconductors (US OTC)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+27.4%</span>
+      <span class="target-badge">Target $2-3B+ market cap equivalent</span>
+    </div>
+  </div>
+  <div class="card-prices">$1.57 → $2.00 · High $2.00 · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-23</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">SIVEF is the US OTC ticker for Sivers, the critical CW laser light source chokepoint for silicon photonics/CPO architecture, positioned as the next LITE but at drastically undervalued market cap. With confirmed design wins at Jabil, Marvell Celestial, and other hyperscalers, it controls upstream photonics roadmaps in a $100B+ market opportunity.</div>
+  <ul class="reasons"><li>US OTC trading vehicle for Sivers Semiconductors</li><li>Critical CW laser supplier for hyperscaler CPO roadmaps</li><li>Severely undervalued vs intrinsic worth</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-23</span><span class="tw-text">@RJNavarrete <span class="tw-ticker">$SIVEF</span> is US OTC, otherwise it’s <span class="tw-ticker">$SIVE</span> on Switzerland’s exchange</span><span class="tw-eng">❤️44</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">@Sumojoe118 <span class="tw-ticker">$SIVE</span> trades US OTC as <span class="tw-ticker">$SIVEF</span> too.</span><span class="tw-eng">❤️29</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="25.2" data-sym="FLY" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$FLY</span>
+      <span class="card-company">Relativity Space (Eclipse Reusable Medium-Lift Rocket)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+25.2%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$31.00 → $38.80 · High $38.80 · Mkt Cap $6.2B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-08</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Aerospace &amp; Defense</span>
+  </div>
+  <div class="card-thesis">Eclipse reusable medium-lift rocket launching in 2026 with $4.5B market cap provides mega moat backstopped by government and critical national security demand. This is a literal 10x moonshot if they can execute reusable medium-lift rocket capability within the next year or two, similar to early Rocket Lab opportunity.</div>
+  <ul class="reasons"><li>Government backstopped and critical for national security</li><li>Eclipse reusable medium-lift rocket launching 2026</li><li>10x moonshot potential if execution succeeds</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2025-10-08</span><span class="tw-text">Okay last post of the night I promise:
+
+<span class="tw-ticker">$FLY</span> ECLIPSE REUSABLE MEDIUM-LIFT ROCKET LAUNCHES AIMING 2026.
+
+ $4.5B MARKET CAP. MEGA MOAT, backstopped by government + critical for national security. 
+
+I DON'T NEED TO SAY MORE. 
+
+Love,
+Early <span class="tw-ticker">$RKLB</span> investor and Rocketlab Megabull. https://t.co/yAQpQGz1B5</span><span class="tw-eng">❤️82</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">@rocket5010 Not a full port. I'd only be comfortable with something like  <span class="tw-ticker">$NBIS</span>.   
+
+If you have extra, <span class="tw-ticker">$FLY</span> is just a literal 10x moonshot if they can make a re-usable medium lift rocket in the next year or two.  
+
+Risk levels are high, but it's a fun thing to own in case it works.</span><span class="tw-eng">❤️11</span></div><div class="tw-item"><span class="tw-date">2025-10-09</span><span class="tw-text">@Cuander5 Shares in <span class="tw-ticker">$FLY</span></span><span class="tw-eng">❤️2</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="20.4" data-sym="JBL" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$JBL</span>
+      <span class="card-company">Jabil Circuit</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+20.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$253.63 → $305.37 · High $305.37 · Mkt Cap $32.2B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-20</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Electronics Manufacturing Services / Photonics</span>
+  </div>
+  <div class="card-thesis">Indirect exposure play as a key customer and integration partner for $SIVE's laser products in the CPO/silicon photonics supply chain. Benefits from the broader photonics ramp and hyperscaler optical infrastructure build-out.</div>
+  <ul class="reasons"><li>$JBL is a confirmed customer/integration partner for $SIVE's CW DFB lasers in CPO</li><li>Benefits from silicon photonics and pluggable optical transceiver ramp (800G/1.6T)</li><li>Part of hyperscaler supply chain for optical interconnects expected to reach $100B+ by 2030</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">am i that powerful?
+
+pretty sure it's just information synthesis + discovery. If I posted about a napkin company trading at 8 p/e, nobody would care.
+
+When <span class="tw-ticker">$SIVE</span> is the light source for <span class="tw-ticker">$JBL</span> and <span class="tw-ticker">$MRVL</span> at ~400m... 
+
+and trades at like 1/4th the valuation of something more</span><span class="tw-eng">❤️462</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">@Jornka329996 I still think it's <span class="tw-ticker">$SIVE</span>. A company that's the light source for <span class="tw-ticker">$MRVL</span> and <span class="tw-ticker">$JBL</span> should be valued more than $350m imo. 
+
+They just need to get listed on Nasdaq.</span><span class="tw-eng">❤️50</span></div><div class="tw-item"><span class="tw-date">2026-03-20</span><span class="tw-text">@EquityAndy I personally don’t see much downside risk in the long run aside from dilution since <span class="tw-ticker">$SIVE</span> is the light for many customers like <span class="tw-ticker">$POET</span>, <span class="tw-ticker">$JBL</span>, Ayar, O-Net, and others rather than one.
+
+And compared to <span class="tw-ticker">$IQE</span> they’re fabless through win semi so capex is more lightweight.
+
+<span class="tw-ticker">$IQE</span> on the</span><span class="tw-eng">❤️32</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="17.7" data-sym="SLOIF" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SLOIF</span>
+      <span class="card-company">Soitec</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+17.7%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$66.55 → $78.34 · High $78.34 · Mkt Cap $2.8B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">Soitec is the Western monopoly over silicon photonics and CPO substrates with unmatched substrate-level dominance. As the foundational technology provider for the next generation CPO architectures, Soitec has a long runway ahead with significant upside from current valuations.</div>
+  <ul class="reasons"><li>Western monopoly on silicon photonics and CPO substrates</li><li>Substrate-level monopoly creates unmatched competitive advantage</li><li>Critical infrastructure for next-generation CPO architectures</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-18</span><span class="tw-text">Soitec &amp;lt; <span class="tw-ticker">$SOI</span> / <span class="tw-ticker">$SLOIF</span> &amp;gt; is now up, a lot since my post a week ago.
+
+As they’re the Western monopoly over silicon photonics and CPO substrates. 
+
+I post my ideas for free, and they get priced in immediately.
+
+Instead of former models where:
+
+-&amp;gt; Bank analysts sell research for https://t.co/pGSfmL680v</span><span class="tw-eng">❤️479</span></div><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text">Soitec ( <span class="tw-ticker">$SOI</span> / <span class="tw-ticker">$SLOIF</span> ) is now up 45.58%.
+
+This has a long way to go given their substrate-level monopoly over the silicon photonics and CPO architectures. https://t.co/P1hDh8UL9q</span><span class="tw-eng">❤️425</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="16.5" data-sym="NBIS" data-tweets="22">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$NBIS</span>
+      <span class="card-company">Nebius (formerly Yandex Cloud)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+16.5%</span>
+      <span class="target-badge">Target $400 (1Y target)</span>
+    </div>
+  </div>
+  <div class="card-prices">$132.64 → $154.56 · High $154.56 · Mkt Cap $39.1B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-09</span>
+    <span class="meta-item">📝 22 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Neocloud / AI Infrastructure</span>
+  </div>
+  <div class="card-thesis">NBIS is scaling from $100M quarterly revenue to $2-3B+ in 1-2 years at 55-75% gross margins while building large ownership in next-gen companies like Clickhouse (powers Anthropic). The company is structurally sound with NVDA investment and convertible notes financing, avoiding dilution pitfalls that plague competitors.</div>
+  <ul class="reasons"><li>Revenue scaling from $100M quarterly to $2-3B+ in 1-2 years at 55-75% gross margins</li><li>Large ownership stakes in Clickhouse, Avride, and next-gen AI infrastructure companies</li><li>Strong financing via NVDA investment and convertible notes avoids excessive shareholder dilution</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (22)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">Glad to see my <span class="tw-ticker">$NBIS</span> thesis from last year finally start to play out now. 
+
+Got the short term 2-3M timing wrong last December. 
+
+Directionally it ended up right 6 months later. https://t.co/uqUiHd68Km</span><span class="tw-eng">❤️689</span></div><div class="tw-item"><span class="tw-date">2026-03-16</span><span class="tw-text">Just in: Citibank initiates coverage in Nebius &amp;lt; <span class="tw-ticker">$NBIS</span> &amp;gt; and assigns at PT of $169. 
+
+Per Bloomberg Terminal https://t.co/y9cYcS6SgK</span><span class="tw-eng">❤️672</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="15.0" data-sym="MTSI" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$MTSI</span>
+      <span class="card-company">Macom Technology Solutions</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+15.0%</span>
+      <span class="target-badge">Target $17-20B market cap in 1.5 years</span>
+    </div>
+  </div>
+  <div class="card-prices">$229.26 → $263.63 · High $263.63 · Mkt Cap $19.8B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-23</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Photonics / Optical Interconnects</span>
+  </div>
+  <div class="card-thesis">MTSI is positioned as a critical CW laser company and the next chokepoint in photonics with a $17B market cap. MTSI should trade higher as the optical interconnects market reaches $100B+ by 2030 from ~$19B in 2025, comparable to LITE at $51.97B.</div>
+  <ul class="reasons"><li>CW laser is critical chokepoint in photonics supply chain</li><li>Optical interconnects market expanding from $19B (2025) to $100B+ by 2030</li><li>SIVE at $2-3B MC compared to MTSI at $17B shows upside potential</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">Lightcounting: &quot;This is not a typo&quot;
+
+Optical interconnects has a reasonable chance to reach $100B+ by 2030 from ~$19B (2025).
+
+If you're looking for my favorite names:
+
+Compounders:  <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$SMTC</span>
+CW Lasers: <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$MTSI</span>, <span class="tw-ticker">$AAOI</span>
+Foundries <span class="tw-ticker">$TSEM</span>, Win Semi
+Substrates/Epitaxy: <span class="tw-ticker">$AXTI</span>, https://t.co/fnTL2CMYoX</span><span class="tw-eng">❤️799</span></div><div class="tw-item"><span class="tw-date">2026-03-23</span><span class="tw-text">I keep getting asked:
+
+What's the PT of <span class="tw-ticker">$SIVE</span>? It's a $320m MC company, how far can it run?
+
+It’s a critical CW laser company, the next chokepoint in photonics. 
+
+Closest comparison is <span class="tw-ticker">$MTSI</span> is $17 Billion. 
+
+Then <span class="tw-ticker">$LITE</span> at $51.97 Billion. 
+
+I think it should trade at $2-3B, https://t.co/QruvtcP8ZI</span><span class="tw-eng">❤️529</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">@FranGGlez 100% lasers. I personally wouldn't go downstream into assembly and others. 
+
+But with the laser chokepoint it's really hard to pick a winner between stuff like Luxnet, Furukawa, Sumitomo, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$MTSI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$SMTC</span> (after heico cw acqusition) and others... 
+
+But I found Sivers to</span><span class="tw-eng">❤️39</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="14.9" data-sym="AMD" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AMD</span>
+      <span class="card-company">Advanced Micro Devices</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+14.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$214.90 → $246.83 · High $264.33 · Mkt Cap $402.4B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors</span>
+  </div>
+  <div class="card-thesis">Temporary macro-driven dips in AMD are buying opportunities due to rare earth export control concerns being priced in. However, thermal management will become a major bottleneck in 2028 as new NVIDIA and AMD chips approach 2000W+ power consumption, creating downstream supply chain opportunities.</div>
+  <ul class="reasons"><li>8.27% dip on macro concerns (Trump tweet) presents tactical buying opportunity</li><li>Rare earth export controls likely to be resolved in near-term deal</li><li>Thermal bottleneck emerging for 2000W+ chips in 2028 (supply chain investment angle)</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">Also since macro fears randomly appeared today with a Trump tweet, it’s an amazing dip buy opportunity on <span class="tw-ticker">$SPY</span> 1.65% drop.
+
+Just some examples:
+<span class="tw-ticker">$AMZN</span> - down 3.7%
+<span class="tw-ticker">$AMD</span> - down 8.27%
+<span class="tw-ticker">$HIMS</span> - down 8%
+<span class="tw-ticker">$SNAP</span> - down 5.1%
+<span class="tw-ticker">$META</span> - down 3.07%
+
+<span class="tw-ticker">$WLAC</span>, <span class="tw-ticker">$NBIS</span> always good to DCA.</span><span class="tw-eng">❤️39</span></div><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">@pioter_pan Thermal is gonna be a huge bottleneck in 2028  especially as new <span class="tw-ticker">$NVDA</span> or <span class="tw-ticker">$AMD</span> chips approach 2000w+</span><span class="tw-eng">❤️29</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">@soulbiri1 @LibertadEterno I might think <span class="tw-ticker">$AMD</span> calls should print because they’re fabless but obviously near term it’s a headwind to the semi industry with rare earth export controls.
+
+This caused a slight correction pricing it in but I think overall selloff reminds me of April where they come to a deal and</span><span class="tw-eng">❤️4</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="14.2" data-sym="VPG" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$VPG</span>
+      <span class="card-company">Vishay Precision Group</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+14.2%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$45.50 → $51.96 · High $55.98 · Mkt Cap $691M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-25</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Sensors/Components</span>
+  </div>
+  <div class="card-thesis">VPG is a critical sensor supplier for Tesla's Optimus humanoid robot ramp. Management guidance suggests potential to scale to hundreds of robots per week by end of 2026, which aligns with Tesla's Optimus production timeline. The key uncertainty is whether VPG remains a designed-in supplier or has been substituted by Chinese partners during mass production ramp.</div>
+  <ul class="reasons"><li>Sensor supplier for Tesla Optimus humanoid robot production ramp</li><li>Potential to scale to hundreds of robots per week by end of 2026</li><li>Uncertainty around design-in status with Chinese manufacturing partners</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">Been awhile since I covered <span class="tw-ticker">$VPG</span>. 
+
+This was a sensor play for <span class="tw-ticker">$TSLA</span> Optimus Ramp. 
+
+Very important breadcrumb this week at the Sidoti Conference:
+
+&quot;Potential to scale to hundreds of robots per week by the end of 2026.&quot;
+
+Kinda sounds aligned with Optimus? No?
+
+If we go off their https://t.co/UH8DoSSekC</span><span class="tw-eng">❤️305</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">@throughthetape I have a position in <span class="tw-ticker">$VPG</span> since this was my <span class="tw-ticker">$TSLA</span> Optimus long. 
+
+But, I'm not 100% sure if they got designed out or not by Chinese partners for mass production ramp... 
+
+However, this statement makes it sound like they're still a critical supplier? Really hard to know for sure.</span><span class="tw-eng">❤️19</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="12.9" data-sym="RDDT" data-tweets="9">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$RDDT</span>
+      <span class="card-company">Reddit Inc</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+12.9%</span>
+      <span class="target-badge">Target $120-$150 near term, $200+ longer term</span>
+    </div>
+  </div>
+  <div class="card-prices">$132.25 → $149.35 · High $258.93 · Mkt Cap $28.5B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 9 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Social Media/Technology</span>
+  </div>
+  <div class="card-thesis">Reddit is severely mispriced down 40% despite stripping out carry-forward losses showing ~28% net profit margins and 50%+ Y/Y revenue growth after prior 70%+ growth. The company trades at a massive discount to fundamentals with substantial NOL carryforwards ($16.8B total) that provide future tax shields, creating a compelling asymmetric risk-reward opportunity.</div>
+  <ul class="reasons"><li>GAAP net income of $530M last year including SBC, no longer loss-making</li><li>Net profit margins ~28% of revenue with 50%+ Y/Y forward growth</li><li>$16.8B in total NOL carryforwards ($6.5B US federal, $4.4B US state, $4.9B UK, $1B US R&amp;D credits)</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (9)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">Turns out… we had no cards after all.
+
+-&amp;gt; Indexes from <span class="tw-ticker">$SPY</span> are down -5%
+
+-&amp;gt; Individual stocks from <span class="tw-ticker">$HOOD</span> and <span class="tw-ticker">$RDDT</span> are down worse 40%+
+
+-&amp;gt; Rare earths supply chains needed for robotics or AI are a mess. 
+
+-&amp;gt; We’re fighting with our allies from Canada and Europe that supply us https://t.co/YXXSpTnXRT</span><span class="tw-eng">❤️1324</span></div><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text"><span class="tw-ticker">$RDDT</span> is getting ridiculous.
+
+Looks completely mispriced. Now down 40% over the past few months. 
+
+If you strip out carry-forward losses, their net profit is ~28% of revenue, which is absolutely enormous.
+
+And they’re growing forward revenues 50%+ Y/Y after 70%+ Y/Y growth.
+
+If https://t.co/nRrjjUPxte</span><span class="tw-eng">❤️1075</span></div><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">The most viral story on <span class="tw-ticker">$RDDT</span> right now:
+
+-&amp;gt; Guy started with $300,000
+
+-&amp;gt; Gets lucky with individual names at April 2025 bottom
+
+-&amp;gt; Runs it up to $3,000,000 and claims they had financial freedom
+
+-&amp;gt; Proceeds to do 0DTE options on <span class="tw-ticker">$SPY</span>
+
+-&amp;gt; Turned $3M -&amp;gt; $50k.
+
+Usually I give a https://t.co/5K3gFwqfku</span><span class="tw-eng">❤️1073</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="12.1" data-sym="ETH" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$ETH</span>
+      <span class="card-company">Ethereum</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+12.1%</span>
+      <span class="target-badge">Target $1.6-2.2K (buying range)</span>
+    </div>
+  </div>
+  <div class="card-prices">$19.16 → $21.47 · High $44.53 · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-29</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Blockchain / Cryptocurrency</span>
+  </div>
+  <div class="card-thesis">Serenity was bearish on ETH at $3-4K but turned bullish in the $1.6-2.2K range. However, she maintains slight bearishness on the broader market due to Iran tensions, noting Ethereum is not a flight-to-safety asset. She is more bullish on stablecoin issuers than individual blockchain networks.</div>
+  <ul class="reasons"><li>Bullish entry point in $1.6-2.2K range (previously bearish at $3-4K)</li><li>Not a flight-to-safety asset during geopolitical tensions</li><li>Stablecoin issuers are more valuable than individual blockchain networks</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-29</span><span class="tw-text">@halldj00 So I was bearish on Ethereum earlier at $3-4K. I’m actually bullish on <span class="tw-ticker">$ETH</span> again around $1.6k-2.2k. 
+
+That said, I’m slightly bearish overall on the market due to escalating Iran tensions, and Ethereum typically isn’t the flight to safety asset.</span><span class="tw-eng">❤️65</span></div><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">@rockwell0790 USDC and others are blockchain agnostic so they can settle on Solana or their own EVM compatible network that pays fees in stablecoins.
+
+I’m more bullish on stablecoin issuers like <span class="tw-ticker">$CRCL</span> than i am on individual networks like <span class="tw-ticker">$ETH</span>.</span><span class="tw-eng">❤️35</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="11.1" data-sym="SMTC" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SMTC</span>
+      <span class="card-company">Semtech Corporation</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+11.1%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$82.65 → $91.83 · High $96.30 · Mkt Cap $8.5B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-02</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Optical Interconnects</span>
+  </div>
+  <div class="card-thesis">Semtech is positioned as a key compounder in the optical interconnects ecosystem, benefiting from the TAM expansion from $19B (2025) to $100B+ by 2030. With the Heico CW acquisition integration, SMTC gains critical laser technology capabilities in the CPO/silicon photonics buildout.</div>
+  <ul class="reasons"><li>Optical interconnects TAM expanding from $19B (2025) to $100B+ by 2030</li><li>Heico CW acquisition integration provides laser technology capabilities</li><li>Positioned as compounder in expanding photonics ecosystem</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">Lightcounting: &quot;This is not a typo&quot;
+
+Optical interconnects has a reasonable chance to reach $100B+ by 2030 from ~$19B (2025).
+
+If you're looking for my favorite names:
+
+Compounders:  <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$SMTC</span>
+CW Lasers: <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$MTSI</span>, <span class="tw-ticker">$AAOI</span>
+Foundries <span class="tw-ticker">$TSEM</span>, Win Semi
+Substrates/Epitaxy: <span class="tw-ticker">$AXTI</span>, https://t.co/fnTL2CMYoX</span><span class="tw-eng">❤️799</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">@NabQ321 Good question! <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$AEHR</span> are two extremely high beta, fast growth stocks.
+
+Maybe some larger companies like <span class="tw-ticker">$COHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SMTC</span>, <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$INTC</span> or <span class="tw-ticker">$FN</span> on the next drop? 
+
+Companies like AOI or AEHR are pretty rare to come by.</span><span class="tw-eng">❤️110</span></div><div class="tw-item"><span class="tw-date">2026-04-02</span><span class="tw-text">@FranGGlez 100% lasers. I personally wouldn't go downstream into assembly and others. 
+
+But with the laser chokepoint it's really hard to pick a winner between stuff like Luxnet, Furukawa, Sumitomo, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$MTSI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$SMTC</span> (after heico cw acqusition) and others... 
+
+But I found Sivers to</span><span class="tw-eng">❤️39</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="10.9" data-sym="AMZN" data-tweets="6">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$AMZN</span>
+      <span class="card-company">Amazon</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+10.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$216.37 → $239.89 · High $254.00 · Mkt Cap $2.6T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 6 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Technology/Cloud Infrastructure</span>
+  </div>
+  <div class="card-thesis">AMZN dips on macro fears are buying opportunities. More importantly, AMZN's role as a hyperscaler customer drives demand for entire photonics ecosystem (AAOI, MRVL). Recent news that Anthropic models trained on Amazon Trainium creates expansion of AMZN ecosystem beneficiaries from MRVL to AAOI.</div>
+  <ul class="reasons"><li>AMZN as major hyperscaler customer driving photonics demand</li><li>Trainium chip ecosystem supports optical interconnect expansion</li><li>AMZN 3.7% macro dip presents tactical buying opportunity</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (6)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">The news is pretty heartbreaking:
+
+<span class="tw-ticker">$META</span> 20% layoffs
+
+<span class="tw-ticker">$ORCL</span> layoffs
+
+<span class="tw-ticker">$AMZN</span> 600,000 workers long term layoffs as they get replaced by robotics and AI.
+
+This is a dystopian future.
+
+Companies end up with record profits, without the cost of human labor.
+
+The only way to benefit: https://t.co/5NiBTRdoPo</span><span class="tw-eng">❤️1656</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Just in case you’re wondering why <span class="tw-ticker">$AMZN</span> rallied today:
+
+New news that Anthropic Mythos and their latest models were likely trained on Amazon Trainium.
+
+This is big for Amazon’s ecosystem from <span class="tw-ticker">$MRVL</span> to <span class="tw-ticker">$AAOI</span> due to Anthropic.
+
+Just like how Google’s TPU ecosystem rallied earlier https://t.co/unzSrs4J4f</span><span class="tw-eng">❤️987</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">Also since macro fears randomly appeared today with a Trump tweet, it’s an amazing dip buy opportunity on <span class="tw-ticker">$SPY</span> 1.65% drop.
+
+Just some examples:
+<span class="tw-ticker">$AMZN</span> - down 3.7%
+<span class="tw-ticker">$AMD</span> - down 8.27%
+<span class="tw-ticker">$HIMS</span> - down 8%
+<span class="tw-ticker">$SNAP</span> - down 5.1%
+<span class="tw-ticker">$META</span> - down 3.07%
+
+<span class="tw-ticker">$WLAC</span>, <span class="tw-ticker">$NBIS</span> always good to DCA.</span><span class="tw-eng">❤️39</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="10.6" data-sym="INTC" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$INTC</span>
+      <span class="card-company">Intel</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+10.6%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$58.95 → $65.18 · High $65.18 · Mkt Cap $327.3B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-08</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors</span>
+  </div>
+  <div class="card-thesis">Intel represents America's hope for foundry independence and is critical for national security. The company is positioned as a foundry provider but has limited visibility into its actual operations and competitive advantages compared to peers like Marvell and Coherent.</div>
+  <ul class="reasons"><li>America's hope for foundry and national security</li><li>Critical for semiconductor supply chain independence</li><li>Profitable foundry business model</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Here's a bunch of random 30 US-available random stocks I like today and why:  
+
+1. <span class="tw-ticker">$INTC</span> - America's hope for foundry, national security
+2. <span class="tw-ticker">$MRVL</span> - scales rev from future maia asics and add ons like cpo, they do everything lost count
+3. <span class="tw-ticker">$TSM</span> - backbone of semis/ai
+4. <span class="tw-ticker">$COHR</span> - They</span><span class="tw-eng">❤️2870</span></div><div class="tw-item"><span class="tw-date">2026-04-08</span><span class="tw-text">I feel like <span class="tw-ticker">$COHR</span> and <span class="tw-ticker">$MRVL</span> are the two &quot;They Do Everything&quot; longs.
+
+That nobody actually knows what they do if you ask them in public.
+
+<span class="tw-ticker">$NVDA</span>? GPUs.
+<span class="tw-ticker">$INTC</span>? Foundry. 
+
+Marvell? No clue.
+Coherent? No clue. 
+
+They're the Deloitte of Semis. 
+
+Both are really solid profitable longs https://t.co/2outElCJK3</span><span class="tw-eng">❤️717</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">@NabQ321 Good question! <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$AEHR</span> are two extremely high beta, fast growth stocks.
+
+Maybe some larger companies like <span class="tw-ticker">$COHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SMTC</span>, <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$INTC</span> or <span class="tw-ticker">$FN</span> on the next drop? 
+
+Companies like AOI or AEHR are pretty rare to come by.</span><span class="tw-eng">❤️110</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="10.4" data-sym="GOOGL" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$GOOGL</span>
+      <span class="card-company">Alphabet/Google</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+10.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$290.93 → $321.31 · High $343.45 · Mkt Cap $3.9T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-25</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Technology/Hyperscaler</span>
+  </div>
+  <div class="card-thesis">Google's TPU supply chain depends on upstream optical switch suppliers like $LITE, which source from epiwafer producers. Google and Meta's optical switches likely flow through Foxconn-backed photonics packaging suppliers like Shunsin, creating a CPO networking supply chain dependency.</div>
+  <ul class="reasons"><li>TPU supply chain maps through optical switch suppliers like $LITE</li><li>Optical switches source from epiwafer producers ($P4O, Silek)</li><li>Taiwan CPO supply chain dependency for hyperscaler infrastructure</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">So just checked out the comments...
+
+$P4O does look like a potential upstream <span class="tw-ticker">$LITE</span> supplier at a $34M MC. 
+
+How it likely maps:
+
+-&amp;gt; Plan Optik $P4O (Glass Wafers) 
+-&amp;gt; Teledyne <span class="tw-ticker">$TDY</span> or Silek (Mem Foundries) 
+-&amp;gt; <span class="tw-ticker">$LITE</span> (OCS Switches)
+-&amp;gt; <span class="tw-ticker">$GOOGL</span> (TPUs)
+
+However, <span class="tw-ticker">$LITE</span> likely dual https://t.co/6DNeCYRP4M</span><span class="tw-eng">❤️287</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">Taiwan <span class="tw-ticker">$NVDA</span> CPO supply chain ide #1: 
+
+Shunsin (6451 TWSE) - Photonics Packaging at ~$1.4B MC.
+
+It's a subsidiary of Foxconn. And Foxconn is ODM for <span class="tw-ticker">$NVDA</span>.
+
+It's almost like Celestial got listed by <span class="tw-ticker">$MRVL</span> and got a free piggy back ride? 
+
+Some personal est. 2027 fwd ~20 P/E, that compresses harder into 2028, 2029.
+
+Shunsin's optical division openly lists their markets as &quot;CPO 51.2T/102.4T&quot; and &quot;Pluggable XCVR 800G/1.6T. 
+
+Markets themselves as &quot;Supported by Foxconn's vertically integrated supply chain for fast project ramp&quot;
+
+If you look at <span class="tw-ticker">$TSM</span> COUPE for <span class="tw-ticker">$NVDA</span>, they don't assemble final fiber arrays/racks, Foxconn does.
+
+So <span class="tw-ticker">$NVDA</span>'s CPO networking gear probably goes through Shunsin's alignment and bonding machines?
+
+And <span class="tw-ticker">$GOOGL</span>, <span class="tw-ticker">$META</span> optical switches probably end up thorough them too since they scaled Vietnam CPO facilities (speculative).
+
+Basically you get a free Foxconn piggy-back ride with this company at low forward multiples. 
+
+Disclosures: I am personally long.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="10.1" data-sym="TSM" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$TSM</span>
+      <span class="card-company">Taiwan Semiconductor Manufacturing Company</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+10.1%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$335.76 → $369.57 · High $386.64 · Mkt Cap $1.9T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Foundry</span>
+  </div>
+  <div class="card-thesis">Long TSM as backbone of semiconductor and AI infrastructure, essential to national security and foundry leadership. Key supplier for NVDA and other hyperscalers with critical components like COUPE glass substrates sourced from TSM ecosystem partners.</div>
+  <ul class="reasons"><li>Backbone of semiconductor/AI infrastructure globally</li><li>National security imperative for advanced chip production</li><li>Critical supplier to NVDA and hyperscalers</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Here's a bunch of random 30 US-available random stocks I like today and why:  
+
+1. <span class="tw-ticker">$INTC</span> - America's hope for foundry, national security
+2. <span class="tw-ticker">$MRVL</span> - scales rev from future maia asics and add ons like cpo, they do everything lost count
+3. <span class="tw-ticker">$TSM</span> - backbone of semis/ai
+4. <span class="tw-ticker">$COHR</span> - They</span><span class="tw-eng">❤️2870</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">Didn’t I tell you all it’s possible retail can frontrun institutions anon??
+
+-&amp;gt; Point72 is aggressively buying up <span class="tw-ticker">$IQE</span> 2 months later at ATHs... 
+
+After my latent InP reactor capacity + <span class="tw-ticker">$LITE</span> supplier thesis post.
+
+-&amp;gt; Apollo literally bought out NSG, the <span class="tw-ticker">$TSM</span> COUPE glass provider https://t.co/K0ThbeDnQ5</span><span class="tw-eng">❤️916</span></div><div class="tw-item"><span class="tw-date">2026-03-16</span><span class="tw-text">@MattReno264555 My personal new ones were Soitec ( <span class="tw-ticker">$SOI</span> ) for silicon photonics substrates and <span class="tw-ticker">$SIVE</span> as the next <span class="tw-ticker">$LITE</span> for CPO/Silicon photonics. 
+
+As well as <span class="tw-ticker">$TSEM</span> as the <span class="tw-ticker">$TSM</span> for photonics 
+
+This past week.</span><span class="tw-eng">❤️76</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="8.6" data-sym="HOOD" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$HOOD</span>
+      <span class="card-company">Robinhood Markets</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+8.6%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$66.02 → $71.67 · High $152.46 · Mkt Cap $64.5B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-27</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Fintech/Brokerage</span>
+  </div>
+  <div class="card-thesis">Robinhood has performed exceptionally well down only 40%+ versus broader S&amp;P 500 down 5% during market corrections, demonstrating relative resilience. However, broader context suggests concerns about crypto regulatory environment and retail trading dynamics.</div>
+  <ul class="reasons"><li>Outperformed S&amp;P 500 during market corrections (down 40%+ vs SPY -5%)</li><li>Retail trading platform benefits from market volatility</li><li>Concerns about crypto regulatory environment</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">Turns out… we had no cards after all.
+
+-&amp;gt; Indexes from <span class="tw-ticker">$SPY</span> are down -5%
+
+-&amp;gt; Individual stocks from <span class="tw-ticker">$HOOD</span> and <span class="tw-ticker">$RDDT</span> are down worse 40%+
+
+-&amp;gt; Rare earths supply chains needed for robotics or AI are a mess. 
+
+-&amp;gt; We’re fighting with our allies from Canada and Europe that supply us https://t.co/YXXSpTnXRT</span><span class="tw-eng">❤️1324</span></div><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">@cryptoxmiko Maybe someone genuinely in the center?
+
+Not Gary Gensler/Warrens trying to sue <span class="tw-ticker">$HOOD</span> and every crypto CEO.
+
+And not Sacks who banned yields which competes with .3% bank checking accounts then legally handing every chokepoint in crypto over to banks.</span><span class="tw-eng">❤️20</span></div><div class="tw-item"><span class="tw-date">2026-04-10</span><span class="tw-text">I feel like I've called out the most triple digit stock returns YTD...
+
+Out of anyone in history?  Hence why I have 150k+ followers now! 
+
+In just a short timeframe:
+<span class="tw-ticker">$AXTI</span> -&gt; 5x+
+<span class="tw-ticker">$AAOI</span> -&gt; 5x
+<span class="tw-ticker">$SIVE</span> -&gt; 2x+
+<span class="tw-ticker">$LITE</span> -&gt; 2x+ 
+<span class="tw-ticker">$IQE</span> -&gt; 2x+ 
+<span class="tw-ticker">$AEHR</span> -&gt; 2x+ 
+<span class="tw-ticker">$CRCL</span> -&gt; 2x+ 
+<span class="tw-ticker">$EWY</span> IV -&gt; 2x
+Unimicron -&gt; 2x+
+Nitto Boseki -&gt; 2x+
+<span class="tw-ticker">$OSS</span> -&gt; 2x+ 
+<span class="tw-ticker">$GDRZF</span> -&gt; 2x+
+<span class="tw-ticker">$AEHR</span> -&gt; 2x
+
+With many more like <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$RPI</span> having close to triple digit returns. 
+
+Not including many others last year like <span class="tw-ticker">$HOOD</span> or <span class="tw-ticker">$RKLB</span> for triple digit returns, just this YTD.
+
+There's stuff like <span class="tw-ticker">$FORM</span> and others like Macronix... and <span class="tw-ticker">$NBIS</span> that actually doubled from the bottom at $70. But I won't take credit since I didn't do a specific post about it during the timeframes. 
+
+There's a difference between just mentioning among many other tickers.
+
+Then having conviction like myself, writing a specific thesis post about it, getting catalyst timing right, and going long yourself. 
+
+But proud if this helped retail going the right direction. 
+
+Especially that they don’t need to pay $2,000+ just to see tickers people go long on or join some “special club” for company discussion.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="8.1" data-sym="RKLB" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$RKLB</span>
+      <span class="card-company">Rocket Lab USA Inc</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+8.1%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$65.31 → $70.62 · High $96.30 · Mkt Cap $40.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-08</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Aerospace/Defense</span>
+  </div>
+  <div class="card-thesis">Rocket Lab's reusable medium-lift rocket platform (Neutron/Eclipse) launching in 2026 with $4.5B market cap is critical national security infrastructure backed by government, creating a mega moat. The company is positioned in an essential space for US defense and commercial launch capabilities.</div>
+  <ul class="reasons"><li>Reusable medium-lift rocket launching 2026</li><li>$4.5B market cap with mega moat and government backing</li><li>Critical for national security infrastructure</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-20</span><span class="tw-text">My dad’s most bullish stock?
+
+<span class="tw-ticker">$PL</span> at $3, which is up over 996.5% in 18 months.
+
+I bought 1 single share for fun.
+
+Because I didn’t think Planet Labs would grow revenue.
+
+I ended up long <span class="tw-ticker">$RKLB</span> instead. 
+
+Planet Labs is now up over 10 times, and now I‘n left with a lot of regrets. https://t.co/8bVQstcB6B</span><span class="tw-eng">❤️1212</span></div><div class="tw-item"><span class="tw-date">2025-10-08</span><span class="tw-text">Okay last post of the night I promise:
+
+<span class="tw-ticker">$FLY</span> ECLIPSE REUSABLE MEDIUM-LIFT ROCKET LAUNCHES AIMING 2026.
+
+ $4.5B MARKET CAP. MEGA MOAT, backstopped by government + critical for national security. 
+
+I DON'T NEED TO SAY MORE. 
+
+Love,
+Early <span class="tw-ticker">$RKLB</span> investor and Rocketlab Megabull. https://t.co/yAQpQGz1B5</span><span class="tw-eng">❤️82</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">@Ud197601 @KRock1287 Yep, mods don’t like <span class="tw-ticker">$AXTI</span> going up in price and people actually making profits.
+
+Should have seen the first time when I posted <span class="tw-ticker">$RKLB</span> sub $24 and those posts kept getting removed + got temp banned before it rose 200%. https://t.co/odczv2uDXm</span><span class="tw-eng">❤️47</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="6.1" data-sym="EWY" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$EWY</span>
+      <span class="card-company">iShares MSCI South Korea ETF</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+6.1%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$133.10 → $141.23 · High $151.37 · Mkt Cap $10.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-16</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Technology / Memory Semiconductors</span>
+  </div>
+  <div class="card-thesis">While the community was pessimistic on SK Hynix and Samsung memory names during Iran conflict fears (predicting 30-40% declines due to Helium and LNG concerns), Serenity was bullish and correct. SK Hynix and Samsung delivered strong performance as memory fundamentals remained intact despite geopolitical headwinds.</div>
+  <ul class="reasons"><li>Correct call against consensus bearishness during Iran conflict</li><li>Memory demand fundamentals remained intact despite geopolitical fears</li><li>SK Hynix and Samsung delivered strong returns when others predicted 30-40% declines</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-16</span><span class="tw-text">Just a reminder:
+
+While the entire community was doomposting about memory names.
+
+From <span class="tw-ticker">$EWY</span> (SK Hynix, Samsung), <span class="tw-ticker">$MU</span> and <span class="tw-ticker">$SNDK</span>.
+
+during the initial Iran conflict. 
+
+Sayin “Kospi and memory names would drop 30-40% because of Helium or LNG.”
+
+I was one of the only few analysts that https://t.co/Yxql8JFENy</span><span class="tw-eng">❤️647</span></div><div class="tw-item"><span class="tw-date">2026-04-10</span><span class="tw-text">I feel like I've called out the most triple digit stock returns YTD...
+
+Out of anyone in history?  Hence why I have 150k+ followers now! 
+
+In just a short timeframe:
+<span class="tw-ticker">$AXTI</span> -&gt; 5x+
+<span class="tw-ticker">$AAOI</span> -&gt; 5x
+<span class="tw-ticker">$SIVE</span> -&gt; 2x+
+<span class="tw-ticker">$LITE</span> -&gt; 2x+ 
+<span class="tw-ticker">$IQE</span> -&gt; 2x+ 
+<span class="tw-ticker">$AEHR</span> -&gt; 2x+ 
+<span class="tw-ticker">$CRCL</span> -&gt; 2x+ 
+<span class="tw-ticker">$EWY</span> IV -&gt; 2x
+Unimicron -&gt; 2x+
+Nitto Boseki -&gt; 2x+
+<span class="tw-ticker">$OSS</span> -&gt; 2x+ 
+<span class="tw-ticker">$GDRZF</span> -&gt; 2x+
+<span class="tw-ticker">$AEHR</span> -&gt; 2x
+
+With many more like <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$RPI</span> having close to triple digit returns. 
+
+Not including many others last year like <span class="tw-ticker">$HOOD</span> or <span class="tw-ticker">$RKLB</span> for triple digit returns, just this YTD.
+
+There's stuff like <span class="tw-ticker">$FORM</span> and others like Macronix... and <span class="tw-ticker">$NBIS</span> that actually doubled from the bottom at $70. But I won't take credit since I didn't do a specific post about it during the timeframes. 
+
+There's a difference between just mentioning among many other tickers.
+
+Then having conviction like myself, writing a specific thesis post about it, getting catalyst timing right, and going long yourself. 
+
+But proud if this helped retail going the right direction. 
+
+Especially that they don’t need to pay $2,000+ just to see tickers people go long on or join some “special club” for company discussion.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="5.7" data-sym="SPY" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SPY</span>
+      <span class="card-company">SPY</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+5.7%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$649.32 → $686.10 · High $693.60 · Mkt Cap $629.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Index/Broad Market</span>
+  </div>
+  <div class="card-thesis">Opportunistic buyer of SPY dips (1.65% drop) during temporary macro fears, viewing them as buying opportunities rather than fundamental concerns. Individual stocks outperform significantly in supply-chain bottleneck sectors, with picks like $AXTI up 280% YTD vs SPY down 3%.</div>
+  <ul class="reasons"><li>Macro dip buying opportunity during temporary Trump-tweet driven concerns</li><li>Better risk/reward in individual supply-chain names vs broad index</li><li>Selective bottleneck plays dramatically outperform SPY YTD</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">Turns out… we had no cards after all.
+
+-&amp;gt; Indexes from <span class="tw-ticker">$SPY</span> are down -5%
+
+-&amp;gt; Individual stocks from <span class="tw-ticker">$HOOD</span> and <span class="tw-ticker">$RDDT</span> are down worse 40%+
+
+-&amp;gt; Rare earths supply chains needed for robotics or AI are a mess. 
+
+-&amp;gt; We’re fighting with our allies from Canada and Europe that supply us https://t.co/YXXSpTnXRT</span><span class="tw-eng">❤️1324</span></div><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">The most viral story on <span class="tw-ticker">$RDDT</span> right now:
+
+-&amp;gt; Guy started with $300,000
+
+-&amp;gt; Gets lucky with individual names at April 2025 bottom
+
+-&amp;gt; Runs it up to $3,000,000 and claims they had financial freedom
+
+-&amp;gt; Proceeds to do 0DTE options on <span class="tw-ticker">$SPY</span>
+
+-&amp;gt; Turned $3M -&amp;gt; $50k.
+
+Usually I give a https://t.co/5K3gFwqfku</span><span class="tw-eng">❤️1073</span></div><div class="tw-item"><span class="tw-date">2026-03-23</span><span class="tw-text">@austin_dague Nope. If anything they’ll all strongly outperform the index as seen with <span class="tw-ticker">$AXTI</span> 280% YTD return vs. <span class="tw-ticker">$SPY</span> -3% YTD!
+
+If hundreds of billions of hyperscaler capex flows upstream to these companies, especially in photonics sectors bottlenecks:
+
+The fundamental re-rating (esp. with</span><span class="tw-eng">❤️41</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="5.4" data-sym="CRCL" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$CRCL</span>
+      <span class="card-company">Circle (Stablecoin Issuer)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+5.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$93.66 → $98.68 · High $150.48 · Mkt Cap $26.2B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-27</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Blockchain / Stablecoins / Fintech</span>
+  </div>
+  <div class="card-thesis">Circle benefits from explosive stablecoin adoption as blockchain-agnostic settlement layers, with USDC capable of settling on Solana and EVM-compatible networks. The company demonstrated strong unit economics with 8,605 subscribers converting at $1.00 to $1,595, and international pricing (Canada at 2 CAD vs $1 USD) creating additional value capture.</div>
+  <ul class="reasons"><li>USDC as blockchain-agnostic stablecoin with broader settlement possibilities</li><li>Strong unit economics: 8,605 subscribers at $1.00 converting to $1,595</li><li>International pricing power (Canada paying 46% more: 2 CAD vs $1 USD)</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">Can someone tell me honestly what the accomplishments of David Sacks “Tzar&quot; position was?
+
+&amp;gt; Billions of Liquidity drained from Bitcoin, Ethereum, and Altcoins into Trump Coin and Melania Coin
+
+&amp;gt; GENIUS Act passed and banned stablecoin issuers (like <span class="tw-ticker">$CRCL</span> and Tether) from paying https://t.co/XbnQPUGNiK</span><span class="tw-eng">❤️1018</span></div><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">Just in case you’re wondering why I’m bullish on <span class="tw-ticker">$CRCL</span> and Stablecoins.
+
+8605 subscribers at $1.00:
+
+-&amp;gt; $1595.
+
+Not even including int. like Canada paying 46% more (2 CAD vs $1 USD subscription) and the FX/rounding disappearing into the void.
+
+I’m not here for subscription https://t.co/b5uRajaqFg</span><span class="tw-eng">❤️638</span></div><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">@rockwell0790 USDC and others are blockchain agnostic so they can settle on Solana or their own EVM compatible network that pays fees in stablecoins.
+
+I’m more bullish on stablecoin issuers like <span class="tw-ticker">$CRCL</span> than i am on individual networks like <span class="tw-ticker">$ETH</span>.</span><span class="tw-eng">❤️35</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="4.8" data-sym="SOFI" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SOFI</span>
+      <span class="card-company">SoFi Technologies</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+4.8%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$16.27 → $17.05 · High $32.21 · Mkt Cap $21.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-04</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Fintech/Financial Services</span>
+  </div>
+  <div class="card-thesis">Mixed view on SoFi - potential upside if regulatory competition is banned, but skeptical of CEO and concerned about regulatory clauses that will suppress interest rates and eliminate true savings yields for retail investors. The proposed bill favors big bank lobbying over retail consumer interests.</div>
+  <ul class="reasons"><li>Potential bullish if regulatory competition eliminated</li><li>CEO compensation concerns and poor capital allocation</li><li>Regulatory bill likely to suppress interest rates and retail savings yields</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-04</span><span class="tw-text">@FinDataByLig I’m looking out for retail investors, don’t give a sht about lining up the pockets of <span class="tw-ticker">$SOFI</span> CEO.
+
+But yes if they ban out all the competition, that’s largely bullish for SOFI but enjoy the sht interest rates.</span><span class="tw-eng">❤️38</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">Probably not, can't beat JP Morgan, <span class="tw-ticker">$SOFI</span>, and big bank lobbying.
+
+I'm just giving the unfortunate truth to retail investors about what the bill actually does. 
+
+There's some good parts about 1:1 reserve with US treasuries, and such (looking at you Tether). 
+
+But then they throw in clauses with yields that banks want... Then politicians just straight gaslight retail, trying to convince them it's positive for the industry.
+
+But in reality, once this is passed, you'll likely never get true interest rates on your savings and a lot of liquidity will be wiped out.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="3.3" data-sym="NVDA" data-tweets="20">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$NVDA</span>
+      <span class="card-company">NVIDIA</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+3.3%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$183.22 → $189.31 · High $207.02 · Mkt Cap $4.6T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-14</span>
+    <span class="meta-item">📝 20 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 AI Semiconductors / Photonics</span>
+  </div>
+  <div class="card-thesis">NVDA is aggressively driving CPO (Chiplet Photonic Orchestration) architecture and locking in upstream suppliers via strategic investments ($2B each into COHR, LITE, MRVL). Thermal management at 2000W+ will be a major bottleneck by 2028, creating supply chain moats for optical and packaging solutions.</div>
+  <ul class="reasons"><li>$2B investments into COHR, LITE, MRVL for CPO supply chain control</li><li>CPO mass production confirmed for H2 2026</li><li>Thermal bottleneck at 2000W+ chips by 2028 creates supply chain leverage</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (20)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text"><span class="tw-ticker">$NVDA</span> is driving CPO, extremely, extremely hard.
+
+As seen with investments in <span class="tw-ticker">$MRVL</span>, <span class="tw-ticker">$LITE</span>, and <span class="tw-ticker">$COHR</span>. 
+
+But, what's interesting is: CPO timelines are also happening way earlier than expected. 
+
+New report: 
+
+&quot; <span class="tw-ticker">$ASE</span> Reportedly to Break Ground on Six New Plants in 2026, CPO Mass https://t.co/m1qF8o4gKI</span><span class="tw-eng">❤️736</span></div><div class="tw-item"><span class="tw-date">2026-04-08</span><span class="tw-text">I feel like <span class="tw-ticker">$COHR</span> and <span class="tw-ticker">$MRVL</span> are the two &quot;They Do Everything&quot; longs.
+
+That nobody actually knows what they do if you ask them in public.
+
+<span class="tw-ticker">$NVDA</span>? GPUs.
+<span class="tw-ticker">$INTC</span>? Foundry. 
+
+Marvell? No clue.
+Coherent? No clue. 
+
+They're the Deloitte of Semis. 
+
+Both are really solid profitable longs https://t.co/2outElCJK3</span><span class="tw-eng">❤️717</span></div><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text">The market are missing the implications from <span class="tw-ticker">$NVDA</span> investing:
+
+$2B into <span class="tw-ticker">$COHR</span> for optical.
+$2B into <span class="tw-ticker">$LITE</span> for optical.
+and $2B into <span class="tw-ticker">$MRVL</span> for optical today. 
+
+Nvidia did this exact same playbook last year.
+
+They realized the push to 800G/1.6T pluggables would exhaust the global https://t.co/Krdill4wkP</span><span class="tw-eng">❤️704</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="2.0" data-sym="BA" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$BA</span>
+      <span class="card-company">Boeing / BAE Systems</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+2.0%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$217.76 → $222.14 · High $252.15 · Mkt Cap $174.6B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Defense / Aerospace</span>
+  </div>
+  <div class="card-thesis">Not a core area of expertise for Serenity; she clarified confusion between Boeing ($BA NYSE) and BAE Systems ($BA LSE). Larger defense names like this are less pure-play positions in supply chain bottleneck investing.</div>
+  <ul class="reasons"><li>Not her area of expertise (sonar and underwater mine detection)</li><li>Larger cap names are less pure-play bottleneck positions</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@FairValueHunter Unfortunately, my field of expertise is not in sonar and underwater mine detection. I'm just publishing some stuff in all the names I find since this is new news.   
+
+But generally, the larger the name like <span class="tw-ticker">$BA</span> (LSE) BAE Systems (not Boeing) or <span class="tw-ticker">$GD</span> less pure play it is</span><span class="tw-eng">❤️13</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@christianoboria Yep you're right. I messed up <span class="tw-ticker">$BA</span> LSE ticker with <span class="tw-ticker">$BA</span> Boeing.</span><span class="tw-eng">❤️7</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.3" data-sym="ARM" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$ARM</span>
+      <span class="card-company">Arm Holdings</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+0.3%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$157.07 → $157.58 · High $178.62 · Mkt Cap $167.3B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-25</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors</span>
+  </div>
+  <div class="card-thesis">ARM is a large-cap ($170B+) that still appreciates 20%+ following smaller cap names like TSEM or SIVE in the photonics supercycle. It appears promising at current levels as part of the broader semiconductor infrastructure play.</div>
+  <ul class="reasons"><li>Large-cap exposure to photonics/AI infrastructure supercycle</li><li>Still appreciates 20%+ alongside smaller-cap names (TSEM, SIVE)</li><li>Promising at current levels despite $170B+ market cap</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">I'm telling you guys... Even if I buy small cap $170 Billion dollar companies like <span class="tw-ticker">$ARM</span>.
+
+They just go up 20% like <span class="tw-ticker">$TSEM</span> or <span class="tw-ticker">$SIVE</span> the next day as well? https://t.co/ULZkv65d27</span><span class="tw-eng">❤️741</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">@Jornka329996 Thanks! <span class="tw-ticker">$SIVE</span> is high conviction for me personally. Even so at these levels around ~$400m MC. 
+
+<span class="tw-ticker">$ARM</span> and <span class="tw-ticker">$AAOI</span> seems promising long term at these levels too!
+
+I did have two more large cap companies I'm looking at this week.</span><span class="tw-eng">❤️61</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="ALRIB" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$ALRIB</span>
+      <span class="card-company">Riber</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neutral">N/A</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">– · High – · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-09</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Quantum/Photonics</span>
+  </div>
+  <div class="card-thesis">ALRIB supplies MBE (molecular beam epitaxy) machines to MSFT for quantum computing and other hyperscalers for quantum dot lasers and silicon photonics. This is a hidden hyperscaler customer relationship that the market hasn't yet priced in. The company benefits from the qualification cycle before pivoting to pure-play laser names.</div>
+  <ul class="reasons"><li>MSFT is secret hyperscaler buyer for quantum computing applications</li><li>MBEs important for quantum computing, quantum dot lasers, VCSELs, silicon photonics</li><li>Information discovery advantage before market knows MSFT connection</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text"><span class="tw-ticker">$MSFT</span> looks like a secret buyer of Riber 
+&amp;lt; <span class="tw-ticker">$ALRIB</span> &amp;gt; for Microsoft Quantum.
+
+The broader market and algorithms likely don’t know this connection yet.
+
+MBEs are important for quantum computing, quantum dot lasers, VCSELs, and silicon photonics.
+
+But the long-term implications are https://t.co/NEWD2ZFbht</span><span class="tw-eng">❤️482</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">If you want to trade hyperscaler qualification cycles…
+
+And quantum dot like QD Laser (TYO: 6613) up 226% YTD:
+
+IMO safest way to do it are their unknown  MBE machine suppliers like <span class="tw-ticker">$ALRIB</span> early on.
+
+Then pivot to pure play lasers later when they move from qualification -&amp;gt; https://t.co/ViESdGJDn9</span><span class="tw-eng">❤️440</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">@LeaderInvests It’s as simple as finding a friend who figures out <span class="tw-ticker">$MSFT</span> is the hidden hyperscaler customer of <span class="tw-ticker">$ALRIB</span> before the entire market knows</span><span class="tw-eng">❤️57</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="ASST" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$ASST</span>
+      <span class="card-company">Asset Entities (Assumed - $ASST ticker context)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+0.0%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$11.58 → $11.58 · High $53.20 · Mkt Cap $801M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-12</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Unknown/Suspicious</span>
+  </div>
+  <div class="card-thesis">ASST is part of a delusional influencer/community shilling group promoting stocks with massive dilution ($6B+ ATMs). These stocks are poor investments used as exit liquidity for promotion. Avoid entirely as these represent harmful patterns (similar to BKKT down from $40 to $8).</div>
+  <ul class="reasons"><li>Excessive ATM dilution ($6B+ active dilution)</li><li>Part of toxic influencer community promoting harmful schemes</li><li>Poor relative performance vs. legitimate peers (down 60%+)</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">The community / influencers shilling <span class="tw-ticker">$IREN</span>, <span class="tw-ticker">$BKKT</span>, and <span class="tw-ticker">$ASST</span> are the most delusional and harmful group on X.
+
+Markets are the greatest arbiter of truth.
+
+If something is down 99%. 
+
+And the next stock they try pushing has a $6,000,000,000 active dilution.
+
+And you show that it’s down 60%+ compared to its peers:
+
+they’ll just say “long term investing” or “you don’t know what you’re talking about!”
+
+Or maybe… if you had a brain, you don’t want to be exit liquidity for a $6B ATM?
+
+I was saying the same thing about <span class="tw-ticker">$BKKT</span> and received the same personal attacks last year.
+
+It’s now down from $40 to $8 from the same group of profiles pushing <span class="tw-ticker">$IREN</span> today.</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">Like... It’s the same thing on repeat, they create new accounts and new stocks every time with excessive ATMs.
+
+You point that out? Endless harassment, death threats, and new account spam:
+
+Saying “don’t speak badly about <span class="tw-ticker">$IREN</span> <span class="tw-ticker">$BKKT</span> <span class="tw-ticker">$ASST</span> and this harassment will stop!”
+
+Don’t care? Protecting retail interest comes #1 to me. 
+
+I was suggesting <span class="tw-ticker">$NBIS</span> last year which is up 60%+. 
+
+Anyone who followed that investor group last year at the peak are down 50-90% from excessive dilution.</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">@LIama002 Yeah sorry to hear that. Like what happened with <span class="tw-ticker">$BKKT</span> and <span class="tw-ticker">$ASST</span> they’ll just keep telling people to HODL and keep buying into a $6,000,000,000 ATM.
+
+It’s the same thing on repeat with that community group, and it’s incredibly toxic to retail investors.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="BKKT" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$BKKT</span>
+      <span class="card-company">Basket (formerly Bankit)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+0.0%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$8.72 → $8.72 · High $45.04 · Mkt Cap $267M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-12</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Technology / Fintech</span>
+  </div>
+  <div class="card-thesis">Serenity is bearish on BKKT as a cautionary example of excessive dilution and pump-and-dump schemes. The stock collapsed from $40 to $8, demonstrating the dangers of following influencers pushing stocks with excessive ATM (at-the-market) offerings.</div>
+  <ul class="reasons"><li>Excessive ATM (at-the-market) dilution destroying shareholder value</li><li>Stock collapsed from $40 to $8 due to predatory dilution</li><li>Community pushing the stock consisted of delusional influencers harming retail investors</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">I still remember random retail on X kept calling <span class="tw-ticker">$IQE</span> a “pump and dump” stock.
+
+While they’re busy bagholding <span class="tw-ticker">$BKKT</span> or <span class="tw-ticker">$IREN</span> in their bios.
+
+Glad to see the 600%+ YTD performance mog everyone else’s performance. 
+
+With institutions validating my thesis afterward by buying it to ATHs.</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">The community / influencers shilling <span class="tw-ticker">$IREN</span>, <span class="tw-ticker">$BKKT</span>, and <span class="tw-ticker">$ASST</span> are the most delusional and harmful group on X.
+
+Markets are the greatest arbiter of truth.
+
+If something is down 99%. 
+
+And the next stock they try pushing has a $6,000,000,000 active dilution.
+
+And you show that it’s down 60%+ compared to its peers:
+
+they’ll just say “long term investing” or “you don’t know what you’re talking about!”
+
+Or maybe… if you had a brain, you don’t want to be exit liquidity for a $6B ATM?
+
+I was saying the same thing about <span class="tw-ticker">$BKKT</span> and received the same personal attacks last year.
+
+It’s now down from $40 to $8 from the same group of profiles pushing <span class="tw-ticker">$IREN</span> today.</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">Like... It’s the same thing on repeat, they create new accounts and new stocks every time with excessive ATMs.
+
+You point that out? Endless harassment, death threats, and new account spam:
+
+Saying “don’t speak badly about <span class="tw-ticker">$IREN</span> <span class="tw-ticker">$BKKT</span> <span class="tw-ticker">$ASST</span> and this harassment will stop!”
+
+Don’t care? Protecting retail interest comes #1 to me. 
+
+I was suggesting <span class="tw-ticker">$NBIS</span> last year which is up 60%+. 
+
+Anyone who followed that investor group last year at the peak are down 50-90% from excessive dilution.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="HPS.A" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$HPS.A</span>
+      <span class="card-company">Hammond Power Solutions</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neutral">N/A</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">– · High – · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-09</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Electrical Equipment</span>
+  </div>
+  <div class="card-thesis">Hammond is positioned for the transformers/switchgear DC bottleneck with lower market cap but high dry transformer market share. The pick capitalizes on data center and AI infrastructure power requirements, with transformers being a critical supply chain chokepoint.</div>
+  <ul class="reasons"><li>High dry transformer market share in lower MC company</li><li>Benefits from data center and AI infrastructure power demands</li><li>Transformers/switchgear supply chain bottleneck play</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">Has Bumblebee or Optimus Prime ever let you down?
+
+<span class="tw-ticker">$HPS.A</span> already up ~30%+ since my transformers thesis a week ago. 
+
+I share all this for free to help retail outperform and frontrun institutions.
+
+Everything keeps going up… https://t.co/1JL7xXAVRB</span><span class="tw-eng">❤️550</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">Unfortunately, not all my names go up triple digits in a week.
+
+<span class="tw-ticker">$HPS.A</span> is only up ~17% so far.
+
+Hammond was my pick for the transformers/switchgear DC bottleneck since it had a lower MC but high dry transformer market share.
+
+<span class="tw-ticker">$POWL</span> was another good switchgear long that I came https://t.co/ZFvAAU5IVV</span><span class="tw-eng">❤️450</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="LWLG" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$LWLG</span>
+      <span class="card-company">Lightwave Microsystems</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+0.0%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$11.39 → $11.39 · High $11.39 · Mkt Cap $1.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-13</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Optical Packaging / Photonics</span>
+  </div>
+  <div class="card-thesis">Overvalued compared to upstream laser suppliers like $SIVE despite lower technical complexity. Trading at 3.5x-4x the valuation of $SIVE despite lower strategic importance in CPO supply chain, represents inefficient pricing.</div>
+  <ul class="reasons"><li>$LWLG trades at 3.5x-4x the valuation of $SIVE despite lower strategic importance</li><li>$SIVE is upstream laser chokepoint while $LWLG is packaging/assembly - lower value-add</li><li>Valuation disconnect makes $SIVE more attractive for photonics CPO exposure</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">I actually thought <span class="tw-ticker">$SIVE</span> should be trading at $2B+ MC today (from ~$520m) if they were listed as a US company.
+
+Not later this year. 
+
+Since I’m not sure how:
+
+- <span class="tw-ticker">$LWLG</span> trades at 3.5x+ the valuation
+
+- packaging companies that buy their lasers trade at 5-6x their valuation.
+
+- https://t.co/1CeckJq6ht</span><span class="tw-eng">❤️630</span></div><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">@JustaMetaDude Yeah looks like re-listing in US is on near term roadmap for <span class="tw-ticker">$SIVE</span>. 
+
+That should unlock a lot of capital, not sure how <span class="tw-ticker">$LWLG</span> trades at 4x the valuation</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="QLCM" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$QLCM</span>
+      <span class="card-company">Qualcomm (implied reference to robotics/AI demo comparison)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neutral">N/A</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">– · High – · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-16</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Robotics/AI</span>
+  </div>
+  <div class="card-thesis">QLCM's robotics demo performance lags significantly behind NVDA's demonstrated capabilities, while Chinese competitors are sprinting marathons with their robots. The company appears to be losing the AI robotics arms race against both US tech giants and Chinese competitors.</div>
+  <ul class="reasons"><li>Robot fell over at product demo vs NVDA's successful live demo</li><li>Chinese robotics competitors demonstrating superior capabilities</li><li>Vulnerable position in AI robotics competition</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-16</span><span class="tw-text">American Robotics vs. Chinese Robotics.
+
+Are we cooked chat?
+
+Today Jensen Showcased a live demo of basically Frosty the Snowman at <span class="tw-ticker">$NVDA</span> GTC. 
+
+This is following <span class="tw-ticker">$QLCM</span>'s robot falling over at a demo. 
+
+Meanwhile over in China, there's random robots out there sprinting marathons https://t.co/3PrKRQ4o1e</span><span class="tw-eng">❤️399</span></div><div class="tw-item"><span class="tw-date">2026-03-29</span><span class="tw-text">Just a shower thought: 
+
+Would be smart for a competitor like <span class="tw-ticker">$AVGO</span> to buy <span class="tw-ticker">$MRVL</span> upstream light source for $280M with <span class="tw-ticker">$SIVE</span>. 
+
+Then you control their short-mid term photonics roadmap with Celestial.
+
+Kind of like <span class="tw-ticker">$QLCM</span> did with Alphawave and OpenLight ecosystem.
+
+Quite a few https://t.co/74R8ztdwGN</span><span class="tw-eng">❤️263</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="RPI" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$RPI</span>
+      <span class="card-company">Raspberry Pi</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neutral">N/A</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">– · High – · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-31</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductor/Hardware</span>
+  </div>
+  <div class="card-thesis">Raspberry Pi dramatically beat analyst expectations with 58% forward revenue growth vs consensus 14%, now trading at reasonable 2x forward P/S valuation with 20.6x 2026 P/E, 13.2x 2027 P/E, and 9.5x 2028 P/E. As a fabless AI hardware company growing 58% YoY with strong earnings validation, it offers attractive valuation for the growth profile.</div>
+  <ul class="reasons"><li>Beat analyst revenue growth expectations: 58% actual vs 14% consensus</li><li>Fabless AI hardware company with strong forward growth</li><li>Forward valuation metrics: 2026 20.6x P/E, 2027 13.2x P/E, 2028 9.5x P/E</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text">Thesis validation in effect. 
+
+<span class="tw-ticker">$RPI</span> up 44.76% after earnings.
+
+Raspberry Pi likely has a long way to go with some ~11-13x p/e projections for 2027. 
+
+And ~19-22x for 2026.
+
+With a massive surge in demand to 58% fwd growth from 14% expected…
+
+Raspberry Pi has become the rapidly https://t.co/2TsAw21xsw</span><span class="tw-eng">❤️236</span></div><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text"><span class="tw-ticker">$RPI</span> does look sort of cheap for GAAP forward projections.
+
+- 2026 Forward P/E: $5.29 / $0.256 = 
+
+20.6x
+
+- 2027 Forward P/E: $5.29 / $0.400 = 
+
+13.2x
+
+- 2028 Forward P/E: $5.29 / $0.553 = 
+
+9.5x
+
+Off personal projections. Especially when you’re growing 58% Y/Y (expect this to https://t.co/SWUsZCqwVc</span><span class="tw-eng">❤️117</span></div><div class="tw-item"><span class="tw-date">2026-03-31</span><span class="tw-text">@AscendingLife3 Yeah I was projecting 55% revenue growth while analysts were all saying 14%.
+
+<span class="tw-ticker">$RPI</span> ended up hitting 58%.</span><span class="tw-eng">❤️24</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="SIVE" data-tweets="48">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SIVE</span>
+      <span class="card-company">Sivers Semiconductors</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neutral">N/A</span>
+      <span class="target-badge">Target $2-3B market cap (vs current $350-430M), potentially $10B+ long-term</span>
+    </div>
+  </div>
+  <div class="card-prices">– · High – · Mkt Cap –</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-16</span>
+    <span class="meta-item">📝 48 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Semiconductors/Photonics</span>
+  </div>
+  <div class="card-thesis">Sivers is the critical CW laser light source chokepoint for silicon photonics/CPO architecture, positioned as the next LITE but at drastically undervalued ~$350-430M market cap vs $2-3B deserved valuation. With confirmed design wins at Jabil, Marvell Celestial, O-Net and other hyperscalers, the company controls upstream photonics roadmaps in a $100B+ market opportunity growing from $19B (2025).</div>
+  <ul class="reasons"><li>CW DFB laser supplier for Marvell Celestial, Jabil, O-Net and hyperscalers</li><li>Grossly undervalued at ~$350-430M MC vs $2-3B+ deserved valuation</li><li>Next-generation light source chokepoint as packagers trade at 5-6x SIVE valuation</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (48)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-13</span><span class="tw-text">They’re still there.
+
+It’s just hard to say anything….
+
+When all my recent thesis posts from <span class="tw-ticker">$HPS.A</span>, <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$AXTI</span>, <span class="tw-ticker">$SIVE</span>, <span class="tw-ticker">$AAOI</span>, <span class="tw-ticker">$LITE</span>, <span class="tw-ticker">$NBIS</span>, Win, Shunsin, <span class="tw-ticker">$AEHR</span>, <span class="tw-ticker">$TSEM</span>, <span class="tw-ticker">$SOI</span>, and many many others I call out. 
+
+Just hard outperforms the market.
+
+Year to date of +1,116.29% isn’t https://t.co/3DDvba2aO1</span><span class="tw-eng">❤️1774</span></div><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">I just bought ~.5%-1% of <span class="tw-ticker">$SIVE</span> as a company. 
+
+I said their future CW laser chokepoint is grossly mispriced.
+
+And I put my money where my mouth is. 
+
+Especially when they're the confirmed light source for Jabil, <span class="tw-ticker">$MRVL</span> Celestial, O-Net, and other hyperscalers. https://t.co/9xUu4OTbJt</span><span class="tw-eng">❤️973</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">Serenity's Follower Picked Hyperbolic 10x ETF Performance. 
+
+Week 1: +12.39% 
+<span class="tw-ticker">$AEHR</span>: +56.72% ($45.08 -&amp;gt; $70.65)
+<span class="tw-ticker">$AAOI</span>: +39.63% ($108.86 -&amp;gt; $152.00)
+<span class="tw-ticker">$SIVE</span>: +35.35% (9.9 SEK -&amp;gt; 13.4 SEK)
+<span class="tw-ticker">$ENAFF</span>: +31.58% ($1.71 -&amp;gt; $2.25)
+<span class="tw-ticker">$AL</span>2SI: +25.44% (28.70 EUR -&amp;gt; 36 EUR)
+<span class="tw-ticker">$ENVX</span>: +21.30% ($5.07 -&amp;gt; https://t.co/3KEa2mQ9FN</span><span class="tw-eng">❤️949</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="0.0" data-sym="VIRT" data-tweets="3">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$VIRT</span>
+      <span class="card-company">Virtu Financial</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge pos">+0.0%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$50.89 → $50.89 · High $50.89 · Mkt Cap $10.9B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-04-12</span>
+    <span class="meta-item">📝 3 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Financial Services/Market Making</span>
+  </div>
+  <div class="card-thesis">Bullish on Virt as a volatility/geopolitical hedge play, with market maker profiting from increased volatility in environments like US Navy Strait of Hormuz blockades. Already up 40-45% in 3 months, historically used for low P/E volatility hedging that could yield 1000%+ returns during heightened geopolitical tension.</div>
+  <ul class="reasons"><li>Market maker profits from increased volatility in geopolitical crises</li><li>Already up 40-45% in past 3 months with potential for 1000%+ returns</li><li>Extremely low P/E valuation makes it efficient volatility hedge</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (3)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">The US navy to blockade any ships trying to enter or leave the Strait of Hormuz.
+
+Not quite sure what the game plan is here?
+
+Regardless, I completely forgot to take call options on market makers like <span class="tw-ticker">$VIRT</span>.
+
+Since they are probably cheering and profiting off of increased volatility in these environments…</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">@DanilSer33 Yeah, <span class="tw-ticker">$VIRT</span> I used to use for hedging against volatility instead of VIX bc of extremely low p/e... 
+
+But I can't believe that name just slipped out of my mind? 
+
+It's up 45%+ in the last 3 months and that would have been a 1000%+ return or something from hedging volatility.</span><span class="tw-eng">❤️0</span></div><div class="tw-item"><span class="tw-date">2026-04-12</span><span class="tw-text">@LawrenceKenshin not early anymore, but definitely not late on <span class="tw-ticker">$VIRT</span>. Already up 40%+ last 3 months, which would have been 1000%+ returns.
+
+probably not taking positions, but just for next time i guess.</span><span class="tw-eng">❤️0</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-1.9" data-sym="POET" data-tweets="6">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$POET</span>
+      <span class="card-company">Photronics</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-1.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$7.44 → $7.30 · High $9.22 · Mkt Cap $1.1B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 6 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Photonics / Advanced Packaging</span>
+  </div>
+  <div class="card-thesis">POET benefits from CPO (Chiplet Photonic Orchestration) supply chain but is primarily on the advanced packaging side. SIVE (the light source supplier) deserves higher valuation than POET as it supplies critical lasers to multiple customers including POET, with LITE and COHR commanding premiums for EML lasers.</div>
+  <ul class="reasons"><li>POET is primarily advanced packaging play in CPO ecosystem</li><li>SIVE light source supplier more critical than POET to CPO supply chain</li><li>LITE and COHR command higher valuations for EML laser supply</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (6)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text">@Temptemo95 It’s usually better to just hold stocks long term and forget about it. As you never know if there’s going to be a surprise hyperscaler deal the next day. 
+
+However, this is net bearish near term with a PTSD overhang that <span class="tw-ticker">$AAOI</span> pulls a <span class="tw-ticker">$POET</span> and keeps diluting if the new $250m atm</span><span class="tw-eng">❤️54</span></div><div class="tw-item"><span class="tw-date">2026-03-18</span><span class="tw-text">@DocPod4 I’m not long <span class="tw-ticker">$POET</span>? I’ve never made a thesis post on it.</span><span class="tw-eng">❤️32</span></div><div class="tw-item"><span class="tw-date">2026-03-20</span><span class="tw-text">@EquityAndy I personally don’t see much downside risk in the long run aside from dilution since <span class="tw-ticker">$SIVE</span> is the light for many customers like <span class="tw-ticker">$POET</span>, <span class="tw-ticker">$JBL</span>, Ayar, O-Net, and others rather than one.
+
+And compared to <span class="tw-ticker">$IQE</span> they’re fabless through win semi so capex is more lightweight.
+
+<span class="tw-ticker">$IQE</span> on the</span><span class="tw-eng">❤️32</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-1.9" data-sym="ORCL" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$ORCL</span>
+      <span class="card-company">Oracle</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-1.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$158.61 → $155.62 · High $311.09 · Mkt Cap $447.6B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Cloud Computing / Enterprise Software</span>
+  </div>
+  <div class="card-thesis">ORCL is part of the hyperscaler roadmap for major AI companies alongside MSFT, AMZN, and META. As cloud infrastructure providers consolidate AI workloads, ORCL's database and cloud services position it to benefit from optical interconnect infrastructure buildout.</div>
+  <ul class="reasons"><li>Part of hyperscaler AI roadmap alongside MSFT, AMZN, META</li><li>Positioned to benefit from optical interconnect infrastructure expansion</li><li>Cloud services critical for AI workload deployment</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">The news is pretty heartbreaking:
+
+<span class="tw-ticker">$META</span> 20% layoffs
+
+<span class="tw-ticker">$ORCL</span> layoffs
+
+<span class="tw-ticker">$AMZN</span> 600,000 workers long term layoffs as they get replaced by robotics and AI.
+
+This is a dystopian future.
+
+Companies end up with record profits, without the cost of human labor.
+
+The only way to benefit: https://t.co/5NiBTRdoPo</span><span class="tw-eng">❤️1656</span></div><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text">@Sher_Lockknows No. But <span class="tw-ticker">$AAOI</span> doesn’t need it since they’re likely in <span class="tw-ticker">$AMZN</span>, <span class="tw-ticker">$MSFT</span>, and <span class="tw-ticker">$ORCL</span> / <span class="tw-ticker">$META</span> roadmaps.</span><span class="tw-eng">❤️33</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-3.4" data-sym="MU" data-tweets="9">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$MU</span>
+      <span class="card-company">Micron Technology</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-3.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$441.61 → $426.56 · High $461.54 · Mkt Cap $481.0B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-14</span>
+    <span class="meta-item">📝 9 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Memory Semiconductors</span>
+  </div>
+  <div class="card-thesis">MU is fundamentally strong with exceptional net income and revenue growth that allows it to outperform during macro selloffs. She modeled Micron's Q2 2026 gross margins at 73-75% based on 100% NAND pricing hikes from 33-38%, making the earnings beat predictable for those analyzing their margin projections.</div>
+  <ul class="reasons"><li>Q2 2026 modeled gross margins of 73-75% from 100% NAND pricing hikes</li><li>High net income and revenue growth insulate from macro pressure</li><li>Up 34-35% YTD despite Iran war and market selloffs, showing fundamental strength</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (9)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">I realized by the amount of bookmarks.
+
+I lowkey dropped a banger ETF?
+
+AI Displacement Equal Weighted YTD:
+
+<span class="tw-ticker">$AXTI</span>: +191.53%
+<span class="tw-ticker">$AAOI</span>: +144.47%
+<span class="tw-ticker">$SNDK</span>: +140.38%
+<span class="tw-ticker">$SOI</span>: +114.3%
+<span class="tw-ticker">$LITE</span>: +61.22%
+<span class="tw-ticker">$AEHR</span>: +60.97%
+<span class="tw-ticker">$BE</span>: +56.56%
+<span class="tw-ticker">$VRT</span>: +47.42%
+Samsung: +42.8%
+<span class="tw-ticker">$TER</span>: +37.99%
+<span class="tw-ticker">$MU</span>: +35.1%
+Sk Hynix: https://t.co/rH1q7xtArJ</span><span class="tw-eng">❤️1263</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">Google's TurboQuant...
+
+And it's effect on <span class="tw-ticker">$SNDK</span>, <span class="tw-ticker">$MU</span>, SK Hynix, and others:
+
+What it does:
+-&amp;gt; 6x reduction in KV cache memory footprint
+-&amp;gt; 8x Speedup on H100 GPUs
+
+It's a compression algorithm.
+
+Now... Will it beat down memory?
+
+-&amp;gt; Prob not.
+
+Implications might be bullish for https://t.co/NETLABZOCZ</span><span class="tw-eng">❤️690</span></div><div class="tw-item"><span class="tw-date">2026-03-16</span><span class="tw-text">Just a reminder:
+
+While the entire community was doomposting about memory names.
+
+From <span class="tw-ticker">$EWY</span> (SK Hynix, Samsung), <span class="tw-ticker">$MU</span> and <span class="tw-ticker">$SNDK</span>.
+
+during the initial Iran conflict. 
+
+Sayin “Kospi and memory names would drop 30-40% because of Helium or LNG.”
+
+I was one of the only few analysts that https://t.co/Yxql8JFENy</span><span class="tw-eng">❤️647</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-3.7" data-sym="GD" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$GD</span>
+      <span class="card-company">General Dynamics</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-3.7%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$353.95 → $340.76 · High $365.68 · Mkt Cap $92.3B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Defense</span>
+  </div>
+  <div class="card-thesis">General Dynamics is a larger defense contractor with typical gross margins of 10-20%, making it less of a pure play compared to specialized defense suppliers. Not a primary focus of her supply-chain bottleneck thesis.</div>
+  <ul class="reasons"><li>Gross margins 10-20% typical for large defense contractors</li><li>Not a pure play in specialized areas</li><li>Less focused compared to niche suppliers</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@barbell_ideas Yeah just double checked <span class="tw-ticker">$CODA</span> gross margins are 66.5% to 67.6%, which is extremely high for the industry.
+
+Defense contractors like <span class="tw-ticker">$GD</span> or <span class="tw-ticker">$RTX</span> typically range around 10-20%.</span><span class="tw-eng">❤️23</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@FairValueHunter Unfortunately, my field of expertise is not in sonar and underwater mine detection. I'm just publishing some stuff in all the names I find since this is new news.   
+
+But generally, the larger the name like <span class="tw-ticker">$BA</span> (LSE) BAE Systems (not Boeing) or <span class="tw-ticker">$GD</span> less pure play it is</span><span class="tw-eng">❤️13</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-4.4" data-sym="MSFT" data-tweets="8">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$MSFT</span>
+      <span class="card-company">Microsoft</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-4.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$401.86 → $384.37 · High $539.83 · Mkt Cap $2.9T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-12</span>
+    <span class="meta-item">📝 8 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Quantum Computing / Photonics</span>
+  </div>
+  <div class="card-thesis">MSFT is a secret hyperscaler buyer of Riber (ALRIB) for quantum computing applications, representing an information discovery opportunity before the broader market and algorithms price in this connection. MBEs are critical for quantum computing, quantum dot lasers, VCSELs, and silicon photonics, making ALRIB a niche equivalent to AIXA or AMSL.</div>
+  <ul class="reasons"><li>MSFT Quantum is hidden buyer of ALRIB discovered via LinkedIn analysis</li><li>MBEs critical for quantum computing and quantum dot lasers supply chain</li><li>Information discovery creates arbitrage before market consensus forms</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (8)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text"><span class="tw-ticker">$MSFT</span> looks like a secret buyer of Riber 
+&amp;lt; <span class="tw-ticker">$ALRIB</span> &amp;gt; for Microsoft Quantum.
+
+The broader market and algorithms likely don’t know this connection yet.
+
+MBEs are important for quantum computing, quantum dot lasers, VCSELs, and silicon photonics.
+
+But the long-term implications are https://t.co/NEWD2ZFbht</span><span class="tw-eng">❤️482</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">@LeaderInvests It’s as simple as finding a friend who figures out <span class="tw-ticker">$MSFT</span> is the hidden hyperscaler customer of <span class="tw-ticker">$ALRIB</span> before the entire market knows</span><span class="tw-eng">❤️57</span></div><div class="tw-item"><span class="tw-date">2026-04-09</span><span class="tw-text">@PhotonCap They make the machines for quantum computing and quantum dot lasers. This niche's equivalent to <span class="tw-ticker">$AIXA</span> or <span class="tw-ticker">$AMSL</span>.
+
+@latent_value7 discovered that <span class="tw-ticker">$MSFT</span> Quantum was buying them from linkedin post machine analysis, and this is just the information discovery post.  
+
+Idk how much</span><span class="tw-eng">❤️49</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-4.4" data-sym="MIND" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$MIND</span>
+      <span class="card-company">Mindtech</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-4.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$8.68 → $8.30 · High $14.29 · Mkt Cap $75M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Defense / Sonar Technology</span>
+  </div>
+  <div class="card-thesis">Supplier of side-scan sonar technology for underwater mine detection and disposal. Benefits from Trump administration focus on clearing Iran's Strait of Hormuz mines and increased defense spending on underwater mine clearance.</div>
+  <ul class="reasons"><li>Side-scan sonar capability critical for underwater mine detection operations</li><li>Increased defense spending allocation for mine clearance operations</li><li>Geopolitical catalyst from Iran's Strait of Hormuz mining activity</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Other interesting names aside from <span class="tw-ticker">$KRKNF</span>, <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$EXA</span>:  
+
+<span class="tw-ticker">$OPTT</span> - WAM-Vs for underwater mine inspection + disposal (possibly Andruil partner, mentioned by followers).     
+
+<span class="tw-ticker">$MIND</span> - Side-scan sonars for mines
+
+<span class="tw-ticker">$NORBT</span> - Wideband Multibeam Sonars
+
+<span class="tw-ticker">$HII</span> - REMUS 100, 300, and 600 for https://t.co/A0sQLqPGnM</span><span class="tw-eng">❤️471</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@ThematicTrader Yeah @pennycheck told me about <span class="tw-ticker">$MIND</span>. A lot of these are new names to me so I'm doing research into them now before I post a consolidated DD in a few.</span><span class="tw-eng">❤️30</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-8.7" data-sym="TSLA" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$TSLA</span>
+      <span class="card-company">Tesla</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-8.7%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$385.95 → $352.42 · High $489.88 · Mkt Cap $1.3T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-25</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Automotive/Robotics</span>
+  </div>
+  <div class="card-thesis">Indirect long through $VPG as a sensor supplier to Tesla's Optimus robot ramp. VPG's potential to scale to hundreds of robots per week by end of 2026 aligns with Tesla's robotics expansion, though uncertain if they remain in final production after potential Chinese partner design-out.</div>
+  <ul class="reasons"><li>VPG as critical Optimus sensor supplier with growth potential</li><li>Potential to scale to hundreds of robots/week by end of 2026</li><li>Uncertainty around Chinese partner design-out in mass production ramp</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">Been awhile since I covered <span class="tw-ticker">$VPG</span>. 
+
+This was a sensor play for <span class="tw-ticker">$TSLA</span> Optimus Ramp. 
+
+Very important breadcrumb this week at the Sidoti Conference:
+
+&quot;Potential to scale to hundreds of robots per week by the end of 2026.&quot;
+
+Kinda sounds aligned with Optimus? No?
+
+If we go off their https://t.co/UH8DoSSekC</span><span class="tw-eng">❤️305</span></div><div class="tw-item"><span class="tw-date">2026-03-25</span><span class="tw-text">@throughthetape I have a position in <span class="tw-ticker">$VPG</span> since this was my <span class="tw-ticker">$TSLA</span> Optimus long. 
+
+But, I'm not 100% sure if they got designed out or not by Chinese partners for mass production ramp... 
+
+However, this statement makes it sound like they're still a critical supplier? Really hard to know for sure.</span><span class="tw-eng">❤️19</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-9.9" data-sym="META" data-tweets="5">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$META</span>
+      <span class="card-company">Meta Platforms</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-9.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$704.12 → $634.53 · High $750.41 · Mkt Cap $1.6T</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 5 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Technology / Infrastructure</span>
+  </div>
+  <div class="card-thesis">Beneficiary of CPO (Coherent Pluggable Optics) infrastructure buildout driven by $NVDA and hyperscaler demand for optical switching. Infrastructure investments in optical interconnects will require companies like $META to deploy massive CPO-based networking.</div>
+  <ul class="reasons"><li>$META is a hyperscaler deploying optical switching infrastructure for CPO</li><li>$NVDA invested $2B into optical suppliers serving hyperscalers like $META</li><li>1.6T transceiver ramp and CPO mass production H2 2026 benefits optical infrastructure spenders</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (5)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">The news is pretty heartbreaking:
+
+<span class="tw-ticker">$META</span> 20% layoffs
+
+<span class="tw-ticker">$ORCL</span> layoffs
+
+<span class="tw-ticker">$AMZN</span> 600,000 workers long term layoffs as they get replaced by robotics and AI.
+
+This is a dystopian future.
+
+Companies end up with record profits, without the cost of human labor.
+
+The only way to benefit: https://t.co/5NiBTRdoPo</span><span class="tw-eng">❤️1656</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">Also since macro fears randomly appeared today with a Trump tweet, it’s an amazing dip buy opportunity on <span class="tw-ticker">$SPY</span> 1.65% drop.
+
+Just some examples:
+<span class="tw-ticker">$AMZN</span> - down 3.7%
+<span class="tw-ticker">$AMD</span> - down 8.27%
+<span class="tw-ticker">$HIMS</span> - down 8%
+<span class="tw-ticker">$SNAP</span> - down 5.1%
+<span class="tw-ticker">$META</span> - down 3.07%
+
+<span class="tw-ticker">$WLAC</span>, <span class="tw-ticker">$NBIS</span> always good to DCA.</span><span class="tw-eng">❤️39</span></div><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text">@Sher_Lockknows No. But <span class="tw-ticker">$AAOI</span> doesn’t need it since they’re likely in <span class="tw-ticker">$AMZN</span>, <span class="tw-ticker">$MSFT</span>, and <span class="tw-ticker">$ORCL</span> / <span class="tw-ticker">$META</span> roadmaps.</span><span class="tw-eng">❤️33</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-14.6" data-sym="KRKNF" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$KRKNF</span>
+      <span class="card-company">Kratos Defense</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-14.6%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$7.56 → $6.46 · High $7.56 · Mkt Cap $2.0B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Defense / Unmanned Systems</span>
+  </div>
+  <div class="card-thesis">Benefits from increased defense spending on underwater mine detection and disposal capabilities, particularly following Trump's focus on Iran's Strait of Hormuz mining. Potential Andruil partnership and relevant WAM-V technology for mine inspection.</div>
+  <ul class="reasons"><li>Trump's geopolitical focus on Iran mining the Strait of Hormuz creates urgent defense demand</li><li>Possible partnership with Andruil for underwater mine inspection and disposal</li><li>Defense spending likely to increase for mine detection/clearance capabilities</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Just in: Trump is angered after Iran mined the Strait of Hormuz.
+
+&amp;gt; Iran Places Underwater Mines
+&amp;gt; Trump Angry bc Oil
+&amp;gt; Urgent need to clear them 
+&amp;gt; Mine Detection + Clearance Companies = Profit?
+
+If you want to profit off the situation:
+
+Defense companies like <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$KRKNF</span>, https://t.co/MzJqtigenl</span><span class="tw-eng">❤️504</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Other interesting names aside from <span class="tw-ticker">$KRKNF</span>, <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$EXA</span>:  
+
+<span class="tw-ticker">$OPTT</span> - WAM-Vs for underwater mine inspection + disposal (possibly Andruil partner, mentioned by followers).     
+
+<span class="tw-ticker">$MIND</span> - Side-scan sonars for mines
+
+<span class="tw-ticker">$NORBT</span> - Wideband Multibeam Sonars
+
+<span class="tw-ticker">$HII</span> - REMUS 100, 300, and 600 for https://t.co/A0sQLqPGnM</span><span class="tw-eng">❤️471</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@Forcenito_ Both <span class="tw-ticker">$OPTT</span> and <span class="tw-ticker">$KRKNF</span> work with Andruil from my understanding</span><span class="tw-eng">❤️46</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-21.2" data-sym="CODA" data-tweets="4">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$CODA</span>
+      <span class="card-company">Codacus / Defense Contractor</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-21.2%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$16.76 → $13.20 · High $16.76 · Mkt Cap $149M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 4 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Defense / Underwater Mine Detection</span>
+  </div>
+  <div class="card-thesis">CODA is positioned as the biggest direct beneficiary from Iran's underwater mine placement in the Strait of Hormuz and the urgent need for mine detection and clearance. The company has exceptional 66.5-67.6% gross margins, far exceeding typical defense contractors like $GD or $RTX (10-20%), indicating strong pricing power and profitability.</div>
+  <ul class="reasons"><li>Direct beneficiary of Iran mine incident requiring urgent clearance</li><li>Gross margins of 66.5-67.6%, exceptional vs defense peers at 10-20%</li><li>High margin profile indicates strong pricing power and market position</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (4)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Just in: Trump is angered after Iran mined the Strait of Hormuz.
+
+&amp;gt; Iran Places Underwater Mines
+&amp;gt; Trump Angry bc Oil
+&amp;gt; Urgent need to clear them 
+&amp;gt; Mine Detection + Clearance Companies = Profit?
+
+If you want to profit off the situation:
+
+Defense companies like <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$KRKNF</span>, https://t.co/MzJqtigenl</span><span class="tw-eng">❤️504</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Other interesting names aside from <span class="tw-ticker">$KRKNF</span>, <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$EXA</span>:  
+
+<span class="tw-ticker">$OPTT</span> - WAM-Vs for underwater mine inspection + disposal (possibly Andruil partner, mentioned by followers).     
+
+<span class="tw-ticker">$MIND</span> - Side-scan sonars for mines
+
+<span class="tw-ticker">$NORBT</span> - Wideband Multibeam Sonars
+
+<span class="tw-ticker">$HII</span> - REMUS 100, 300, and 600 for https://t.co/A0sQLqPGnM</span><span class="tw-eng">❤️471</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@DanzTrader So far I’ve found <span class="tw-ticker">$CODA</span> to be the biggest direct beneficiary compared to the others. Still looking into other names though.</span><span class="tw-eng">❤️36</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-22.4" data-sym="OPTT" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$OPTT</span>
+      <span class="card-company">OptTrack (Operational Technology)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-22.4%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$0.49 → $0.38 · High $0.70 · Mkt Cap $87M</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2026-03-10</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-neutral">neutral</span>
+    <span class="meta-item">🏭 Defense / Autonomous Systems</span>
+  </div>
+  <div class="card-thesis">OPTT manufactures WAM-Vs for underwater mine inspection and disposal, possibly partnering with Andruil. This niche in autonomous undersea systems has strategic defense applications.</div>
+  <ul class="reasons"><li>WAM-Vs for underwater mine inspection and disposal</li><li>Possible Andruil partnership for autonomous systems</li><li>Strategic defense applications</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">Other interesting names aside from <span class="tw-ticker">$KRKNF</span>, <span class="tw-ticker">$CODA</span>, <span class="tw-ticker">$EXA</span>:  
+
+<span class="tw-ticker">$OPTT</span> - WAM-Vs for underwater mine inspection + disposal (possibly Andruil partner, mentioned by followers).     
+
+<span class="tw-ticker">$MIND</span> - Side-scan sonars for mines
+
+<span class="tw-ticker">$NORBT</span> - Wideband Multibeam Sonars
+
+<span class="tw-ticker">$HII</span> - REMUS 100, 300, and 600 for https://t.co/A0sQLqPGnM</span><span class="tw-eng">❤️471</span></div><div class="tw-item"><span class="tw-date">2026-03-10</span><span class="tw-text">@Forcenito_ Both <span class="tw-ticker">$OPTT</span> and <span class="tw-ticker">$KRKNF</span> work with Andruil from my understanding</span><span class="tw-eng">❤️46</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-27.9" data-sym="IREN" data-tweets="30">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$IREN</span>
+      <span class="card-company">Iren (formerly Iris Energy)</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-27.9%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$59.77 → $43.07 · High $76.41 · Mkt Cap $14.3B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 30 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Bitcoin Mining / Cloud Infrastructure</span>
+  </div>
+  <div class="card-thesis">Structurally bearish due to $6B ATM (at-the-market offering) that creates massive dilution overhang capping upside. The ongoing $6B dilution being printed and sold into open market on retail shareholders makes this a poor risk/reward compared to alternatives like $NBIS.</div>
+  <ul class="reasons"><li>$6 billion ATM creating massive structural dilution overhang - effectively doubling the float</li><li>YTD performance down -7.9% vs $NBIS up 61.1%, proving the dilution thesis is real</li><li>Current shareholders are exit liquidity for the ATM, stock performance disparity with peers shows market agrees</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (30)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-04-06</span><span class="tw-text">If you’re curious about <span class="tw-ticker">$AXTI</span>:
+
+It’s down 21% on the new potential dilution news.
+
+Board wanted to add 50M more shares (up to $2B worth to dilute) for shareholders vote in the 14th.
+
+70m -&amp;gt; 120m shares.
+
+I say this about <span class="tw-ticker">$IREN</span> excessive $6B dilution and it’s the same with AXT https://t.co/RPWFlneh3B</span><span class="tw-eng">❤️964</span></div><div class="tw-item"><span class="tw-date">2026-04-11</span><span class="tw-text">There's a reason <span class="tw-ticker">$IREN</span> is down -7.9% YTD.
+
+While <span class="tw-ticker">$NBIS</span> is up 61.1% YTD.
+
+The amount of delusion buying into a $6,000,000,000 ATM is unreal. 
+
+Even after this, IREN AMC bagholders still can't admit they're wrong? 
+
+Markets are the biggest arbiter of truth, and massive performance</span><span class="tw-eng">❤️669</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">Getting Vietnam flashbacks. 
+
+Jokes aside, markets dropped 3.65%+ after Trump tarrifs Chinese imports by 100% and restricts the export of critical software to China.
+
+This surprise event was rational repricing but also catalyzed by fear + margin calls (after hours, with <span class="tw-ticker">$IREN</span> https://t.co/8p3WJbcdOg</span><span class="tw-eng">❤️101</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-33.8" data-sym="SNAP" data-tweets="6">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$SNAP</span>
+      <span class="card-company">Snap Inc.</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-33.8%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$7.78 → $5.15 · High $9.09 · Mkt Cap $8.7B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 6 tweets</span>
+    <span class="meta-item sent-bear">bearish</span>
+    <span class="meta-item">🏭 Technology/Social Media</span>
+  </div>
+  <div class="card-thesis">Bearish on Snap due to excessive stock-based compensation (SBC) that doesn't decline materially despite stock price drops, making it heavily dilutive to shareholders. The company awards employees $1B+ annually while shareholder value erodes, indicating poor capital allocation and execution.</div>
+  <ul class="reasons"><li>$1B+ annual SBC awards with minimal reduction despite stock price declines</li><li>Heavy shareholder dilution from equity compensation</li><li>Unlike Reddit, lacks profitable GAAP net income to justify SBC spend</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (6)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-14</span><span class="tw-text">@snipeder Appreciate you calling me out on that. If you ever read my posts, my thesis can change.
+
+Markets are constantly updating every earnings with new catalysts such as macro.
+
+For things like <span class="tw-ticker">$SNAP</span> I flipped bearish when SBC didn’t go down materially and exited my positions. 
+
+But https://t.co/6ANzVCgyQ0</span><span class="tw-eng">❤️83</span></div><div class="tw-item"><span class="tw-date">2026-03-27</span><span class="tw-text">@miraclemaster07 <span class="tw-ticker">$SIVE</span> is executing fine right now with all the midstream hyperscaler suppliers. 
+
+People just don't know about the name yet. 
+
+Happy to join <span class="tw-ticker">$IQE</span>, <span class="tw-ticker">$SNAP</span>, <span class="tw-ticker">$PYPL</span> boards because those really need help but it's painfully obvious what they need to do.</span><span class="tw-eng">❤️78</span></div><div class="tw-item"><span class="tw-date">2026-03-12</span><span class="tw-text">@MarkosAAIG Would not compare one of the most popular platforms in the world <span class="tw-ticker">$RDDT</span> to the likes of endless SBC <span class="tw-ticker">$SNAP</span> or <span class="tw-ticker">$DUOL</span>.
+
+GAAP net income for Reddit last year was $530 million (including SBC), while Snapchat is heavily dilutive.</span><span class="tw-eng">❤️54</span></div></div>
+  </details>
+</div>
+
+<div class="card" data-chg="-60.8" data-sym="HIMS" data-tweets="2">
+  <div class="card-header">
+    <div class="card-title">
+      <span class="card-sym">$HIMS</span>
+      <span class="card-company">Hims &amp; Hers Health</span>
+    </div>
+    <div class="card-badges">
+      <span class="chg-badge neg">-60.8%</span>
+      
+    </div>
+  </div>
+  <div class="card-prices">$53.95 → $21.15 · High $62.76 · Mkt Cap $4.8B</div>
+  <div class="card-meta">
+    <span class="meta-item">📅 First mention 2025-10-10</span>
+    <span class="meta-item">📝 2 tweets</span>
+    <span class="meta-item sent-bull">bullish</span>
+    <span class="meta-item">🏭 Healthcare/Telehealth</span>
+  </div>
+  <div class="card-thesis">Personalized AI medicine combined with Hims' telehealth platform has immense potential as demonstrated by CEO case studies of cancer survivors using personalized treatment. This addresses fundamental human desire to avoid early death through advanced medical technology.</div>
+  <ul class="reasons"><li>Personalized AI medicine has immense potential</li><li>Combining telehealth with personalized treatment proven in case studies</li><li>Addresses fundamental human need to prevent early death</li></ul>
+  <details class="tweets-detail">
+    <summary>Tweets (2)</summary>
+    <div class="tweets-list"><div class="tw-item"><span class="tw-date">2026-03-29</span><span class="tw-text">Personalized AI medicine will likely be huge. 
+
+Nobody wants to die early. 
+
+Combining <span class="tw-ticker">$HIMS</span> to <span class="tw-ticker">$TEM</span> has immense potential. 
+
+Here's just one example with Gitlab's CEO: 
+
+&amp;gt; In 2023, Sijbrandij was diagnosed with osteosarcoma
+&amp;gt; In July 2024, he announced the cancer had returned, https://t.co/qJpEasgiPy</span><span class="tw-eng">❤️676</span></div><div class="tw-item"><span class="tw-date">2025-10-10</span><span class="tw-text">Also since macro fears randomly appeared today with a Trump tweet, it’s an amazing dip buy opportunity on <span class="tw-ticker">$SPY</span> 1.65% drop.
+
+Just some examples:
+<span class="tw-ticker">$AMZN</span> - down 3.7%
+<span class="tw-ticker">$AMD</span> - down 8.27%
+<span class="tw-ticker">$HIMS</span> - down 8%
+<span class="tw-ticker">$SNAP</span> - down 5.1%
+<span class="tw-ticker">$META</span> - down 3.07%
+
+<span class="tw-ticker">$WLAC</span>, <span class="tw-ticker">$NBIS</span> always good to DCA.</span><span class="tw-eng">❤️39</span></div></div>
+  </details>
+</div>
+</div>
+
+<footer>Tweet period 2025-10-09 – 2026-04-14 · Theses extracted by Claude Haiku 4.5 · Price data from Yahoo Finance · For research only</footer>
+
+<script>
+const grid = document.getElementById('grid');
+function sortCards(by) {
+  document.querySelectorAll('.btn-sort').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const cards = [...grid.querySelectorAll('.card')];
+  cards.sort((a, b) => {
+    if (by === 'chg')    return +b.dataset.chg - +a.dataset.chg;
+    if (by === 'tweets') return +b.dataset.tweets - +a.dataset.tweets;
+    if (by === 'az')     return a.dataset.sym.localeCompare(b.dataset.sym);
+    return 0;
+  });
+  cards.forEach(c => grid.appendChild(c));
+}
+function filterSentiment(val) {
+  grid.querySelectorAll('.card').forEach(c => {
+    if (!val) { c.classList.remove('hidden'); return; }
+    c.classList.toggle('hidden',
+      !c.querySelector('.sent-bull, .sent-bear, .sent-neutral')?.classList.contains(
+        val === 'bullish' ? 'sent-bull' : val === 'bearish' ? 'sent-bear' : 'sent-neutral'));
+  });
+}
+function filterSearch(q) {
+  q = q.toLowerCase();
+  grid.querySelectorAll('.card').forEach(c => {
+    const text = c.dataset.sym.toLowerCase() + ' ' + c.textContent.toLowerCase();
+    c.classList.toggle('hidden', q && !text.includes(q));
+  });
+}
+</script>
+</body>
+</html>
